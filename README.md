@@ -28,6 +28,25 @@ in a separately prepared local bundle. A public data archive/DOI and dataset
 redistribution terms are pending; see [release preparation](release/RELEASE_NOTES.txt).
 Third-party force-field material retains its own terms.
 
+## Comparison with PyLAT and MDAnalysis
+
+| Feature | PyLAT | MDAnalysis EinsteinMSD 2.11.0 | This workflow |
+|---|---|---|---|
+| Time origins | Fixed set across reported lags | All available origins at each lag | Fixed set within each block |
+| Evaluation | Direct displacement loops | Direct or FFT | FFT |
+| Particles | Molecular centers of mass | Selected atoms | Selected atoms |
+| Maximum lag | Coupled to origin-count setting | No dedicated maximum-lag argument | Explicit option, capped at half the block |
+| Fit selection | Backward log–log secant scan; fit extends to final lag | Interval selected outside EinsteinMSD | Supplied interval or constrained candidate search; global/local slope screen |
+| Reporting | Diffusivity returned by fitting routine | MSD results; fitting illustrated separately | Fit diagnostics, candidate decisions, sensitivity and input/source provenance |
+
+Sources: inspected [PyLAT MSD](https://github.com/MaginnGroup/PyLAT/blob/master/src/MSD.py)
+and [diffusivity routines](https://github.com/MaginnGroup/PyLAT/blob/master/src/calcDiffusivity.py),
+and [EinsteinMSD 2.11.0 documentation](https://docs.mdanalysis.org/2.11.0/documentation_pages/analysis/msd.html).
+This compares those routines, not the entire packages. Fixed-origin sampling,
+FFT MSD and slope-based screening have established precedents. Our contribution
+is their integration into an inspectable teaching workflow; we do not claim
+superior accuracy, reduced noise or a benchmarked speed advantage.
+
 ## Command-line analysis
 
 

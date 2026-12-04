@@ -182,6 +182,29 @@ For independent replicas of the same system on matching lag grids, the Python re
 
 Fixed-origin sampling and automatic near-unit log--log slope screening already appear in PyLAT \cite{PyLATsource}. Its inspected source computes molecular center-of-mass MSD using direct displacement loops and scans backward for a fit start using two-point log--log secants; the subsequent fit extends to the last lag. Our FFT evaluation and candidate search differ from those implementation choices. Our contribution is a documented, inspectable workflow, not a claim that these ideas are new.
 
+Table~\ref{tab:software-comparison} summarizes the implementation distinctions. The comparison is limited to the inspected PyLAT MSD/diffusivity routines and MDAnalysis EinsteinMSD version 2.11.0, rather than the full capabilities of either package.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{MSD implementation and workflow comparison. PyLAT entries follow its inspected source \cite{PyLATsource}; EinsteinMSD entries follow version 2.11.0 \cite{MDAnalysisMSD}. Differences do not establish superior accuracy, reduced noise or a measured speed advantage.}
+\label{tab:software-comparison}
+\begin{tabular}{@{}p{0.15\linewidth}p{0.245\linewidth}p{0.245\linewidth}p{0.285\linewidth}@{}}
+\toprule
+Feature & PyLAT & MDAnalysis EinsteinMSD & This workflow \\
+\midrule
+Time origins & Fixed set across reported lags & All available origins at each lag & Fixed set within each block \\
+Evaluation & Direct displacement loops & Direct or FFT & FFT \\
+Particles & Molecular centers of mass & Selected atoms & Selected atoms \\
+Maximum lag & Coupled to origin-count setting & No dedicated maximum-lag argument & Explicit option, capped at half the block \\
+Fit selection & Backward log--log secant scan; fit extends to final lag & Interval selected outside EinsteinMSD & Supplied interval or constrained candidate search; global/local slope screen \\
+Reporting & Diffusivity returned by fitting routine & MSD results; fitting illustrated separately & Fit diagnostics, candidate decisions, sensitivity and input/source provenance \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 A useful report states the selection, coordinate convention, saved-frame interval, analyzed axes, origin rule, retained lags, proposed fit interval, and the criterion used to accept or reject it. Accepted fits should include $D$, slope, intercept, $R^2$, residual RMSE, and point count. Rejected fits should retain the curve and explain the reason. Quantities at different lags are correlated; ordinary least-squares fit quality and the slope screen do not quantify diffusion uncertainty. Covariance-aware inference and suitable replication address that separate problem \cite{Bullerjahn2020,McCluskey2025}.
 
 \section{Troubleshooting and exercise answers}
