@@ -84,6 +84,33 @@ def block_msds(universe, selection, block_ps, max_lag_ps=None, axes="xyz", unwra
         yield index // n + 1, frame_times, origins, values, discarded
 
 
+def layer_conditioned_msd(xy, membership, origins, lags):
+    """Yield lag, origin count, survival count/fraction and two sets of xy MSDs.
+
+    Coordinates must be unwrapped. Membership has shape (frames, particles).
+    The first MSD uses all particles in the layer at each origin. The second
+    uses only particles that remained in it at all sampled frames through lag.
+    Empty survivor sets are represented by None.
+    """
+    initially_inside = membership[origins]
+    n_initial = int(initially_inside.sum())
+    if not n_initial:
+        raise ValueError("No water was in the layer at the selected time origins")
+    run = np.zeros_like(membership, dtype=np.int32)
+    run[-1] = membership[-1]
+    for frame in range(len(run) - 2, -1, -1):
+        run[frame] = (run[frame + 1] + 1) * membership[frame]
+    start_xy = xy[origins]
+    duration = run[origins]
+    for lag in lags:
+        squared = (xy[origins + lag] - start_xy) ** 2
+        msd = squared[initially_inside].mean(axis=0)
+        survivors = duration > lag
+        n = int(survivors.sum())
+        retained = squared[survivors].mean(axis=0) if n else (None, None)
+        yield lag, n_initial, n, n / n_initial, *msd, msd.sum(), *retained, sum(retained) if n else None
+
+
 def fit_diffusion_diagnostics(lags, msd, axes, fit_range):
     """Fit MSD = intercept + 2*d*D*lag and return descriptive fit diagnostics.
 

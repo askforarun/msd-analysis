@@ -396,3 +396,13 @@ def test_gentle_crossover_can_pass_and_is_not_certified_diffusion():
     assert fit['fit_stop_ps'] == 500
     assert 'not certification' in fit['interpretation']
     assert fit['boundary_sensitivity']['max_relative_change'] > 0
+
+
+def test_layer_conditioned_msd_distinguishes_reentry_from_continuous_survival():
+    from msd_blocks import layer_conditioned_msd
+
+    xy = np.array([[[0, 0], [0, 0]], [[1, 0], [0, 2]], [[2, 0], [0, 4]]])
+    membership = np.array([[True, True], [False, True], [True, True]])
+    rows = list(layer_conditioned_msd(xy, membership, np.array([0]), np.arange(3)))
+    assert rows[-1] == (2, 2, 1, 0.5, 2.0, 8.0, 10.0, 0.0, 16.0, 16.0)
+    assert rows[0][1:4] == (2, 2, 1.0)
