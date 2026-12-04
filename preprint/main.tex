@@ -5,7 +5,11 @@
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \setlength{\emergencystretch}{2em}
 \title{FFT-Accelerated Mean-Squared Displacement Analysis with Fixed Time Origins: A Reproducible MDAnalysis Tutorial}
-\author{Arun Srikanth Sridhar\\Affiliation to be confirmed}
+\author{Arun Srikanth Sridhar\\
+Institute of Mechanical, Process and Energy Engineering,\\
+School of Energy, Geoscience, Infrastructure and Society,\\
+Heriot-Watt University, Edinburgh EH14 4AS, United Kingdom\\
+{\small\texttt{a.sridhar@hw.ac.uk}}}
 \date{Working draft --- 4 December 2026}
 \begin{document}
 \maketitle
@@ -221,7 +225,7 @@ The block buffer uses double precision, and each particle is recentered before F
 
 The comparison CSVs preserve every lag and origin count. \texttt{preprint/run\_tutorial.py} regenerates the combined figure, table and fit assessments from those saved curves, recording input and implementation hashes. The general CLI reports coefficients only after its screen passes. The Python functions \texttt{fit\_diffusion} and \texttt{fit\_diffusion\_diagnostics} retain unchecked linear-fitting behavior; \texttt{checked\_diffusion\_fit} provides the screened result. Thus readers using the Python API must explicitly select the screened interface.
 
-The working software and saved curves are available at \url{https://github.com/askforarun/msd-analysis}, with release candidate \texttt{v0.1.0rc1}. Full molecular inputs have a prepared local bundle but no public archived release. Before submission, the molecular inputs, simulation provenance, software revision and environment must be deposited; author affiliation, data redistribution terms and maintenance arrangements must be confirmed. Original code is released locally under the MIT license; third-party materials retain their own terms. Editorial scope advice is still needed for the new accompanying implementation and the choice of a LiveCoMS training/tutorial category. This draft has not been converted to the journal's official template or submitted.
+The working software and saved curves are available at \url{https://github.com/askforarun/msd-analysis}, with release candidate \texttt{v0.1.0rc1}. Full molecular inputs have a prepared local bundle but no public archived release. Before submission, the molecular inputs, simulation provenance, software revision and environment must be deposited; data redistribution terms and maintenance arrangements must be confirmed. Original code is released locally under the MIT license; third-party materials retain their own terms. Editorial scope advice is still needed for the new accompanying implementation and the choice of a LiveCoMS training/tutorial category. This draft has not been converted to the journal's official template or submitted.
 
 \begin{thebibliography}{9}
 \bibitem{Bengtson2014} A. Bengtson, H. O. Nam, S. Saha, R. Sakidja, and D. Morgan, ``First-principles molecular dynamics modeling of the LiCl--KCl molten salt system,'' \emph{Comput. Mater. Sci.} \textbf{83}, 362--370 (2014). \url{https://doi.org/10.1016/j.commatsci.2013.10.043}.

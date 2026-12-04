@@ -31,7 +31,7 @@ Bulk-water original simulation inputs also need collection from their source.
 No equilibrium cellulose diffusivity or validated uncertainty coverage is claimed.
 
 Remaining before public release/submission
-- Confirm affiliation and maintenance contact/commitment.
+- Confirm maintenance arrangements; affiliation/contact are recorded in the manuscript.
 - Select a public data archive destination, confirm dataset terms, publish the
   licensed data and replace missing archive identifiers in the manuscript.
 - Complete dataset redistribution terms and simulation-generation provenance.
