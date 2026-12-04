@@ -1,0 +1,19 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+examples/tip3p_1ns/*.dcd
+examples/tip3p_1ns/topology.pdb
+
+.venv/
+build/
+dist/
+release/bundles/
+reader-results*/
+examples/cellulose_water_10wt/output/
+examples/cellulose_water_10wt/.analysis_deps/
+
+# Local simulation build materials are not part of the tutorial source release.
+examples/cellulose_water_10wt/inputs/
+examples/cellulose_water_10wt/protocol_reference/
+examples/cellulose_water_10wt/solvent_pool.gro
+examples/cellulose_water_10wt/solvate.log

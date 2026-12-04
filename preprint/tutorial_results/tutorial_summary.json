@@ -1,0 +1,638 @@
+{
+  "scope": "molecular examples only; saved-curve reanalysis, no new trajectory simulation",
+  "source_csv_sha256": {
+    "examples/tip3p_1ns/sampling_results/msd_comparison.csv": "4e8ec8cbe7f916759fdec424edf45ef3c4df70f52b403221c0459b7e0cf47ada",
+    "examples/cellulose_water_10wt/sampling_results/msd_comparison.csv": "99fcd8b4d8bdcaa9cc476ef3adf98cbaec4c08386f599c23f29f20fd261c33d0"
+  },
+  "implementation_sha256": "8865296b51c1afeb50dbd956e429fcdc0ba42122c18fe66b05e3524e2b0d0a26",
+  "tutorial_script_sha256": "a582f3a9d853f53e034717d5f137036c2a73b6285ee6a46cf1246c2ccb96b588",
+  "numpy_version": "2.5.5",
+  "matplotlib_version": "3.11.2",
+  "criterion": "global and three local log-log slopes in [0.9,1.1]; at least nine points",
+  "fits": [
+    {
+      "dataset": "bulk_water",
+      "method": "all_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 100,
+      "D_angstrom2_per_ps": 0.4612434416644413,
+      "D_cm2_per_s": 4.612434416644413e-05,
+      "slope_angstrom2_per_ps": 2.767460649986648,
+      "intercept_angstrom2": 1.3786400417229963,
+      "r_squared": 0.9999801006967585,
+      "rmse_angstrom2": 0.28510426832820196,
+      "fit_start_ps": 20.099999254579345,
+      "fit_stop_ps": 99.99999629143953,
+      "n_fit_points": 800,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 0.9924935055486362,
+      "local_loglog_slopes": [
+        0.9974007816019557,
+        0.9893652179357513,
+        0.9858373608081517
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.099999254579345,
+          59.99999777486372
+        ],
+        [
+          40.09999851286725,
+          79.99999703315163
+        ],
+        [
+          60.09999777115516,
+          99.99999629143953
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "all_origins",
+      "requested_start_ps": 100,
+      "requested_stop_ps": 250,
+      "D_angstrom2_per_ps": 0.45074778483716,
+      "D_cm2_per_s": 4.5074778483716004e-05,
+      "slope_angstrom2_per_ps": 2.70448670902296,
+      "intercept_angstrom2": 7.5942936057856025,
+      "r_squared": 0.9999956217918688,
+      "rmse_angstrom2": 0.2450386139380399,
+      "fit_start_ps": 100.09999628773097,
+      "fit_stop_ps": 249.99999072859885,
+      "n_fit_points": 1500,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 0.9824991414026149,
+      "local_loglog_slopes": [
+        0.9798612993259783,
+        0.9811327459835131,
+        0.9903191750891648
+      ],
+      "local_window_bounds_ps": [
+        [
+          100.09999628773097,
+          174.99999351001918
+        ],
+        [
+          137.5999948970208,
+          212.499992119309
+        ],
+        [
+          175.09999350631062,
+          249.99999072859885
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "all_origins",
+      "requested_start_ps": 250,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": 0.4584468656473198,
+      "D_cm2_per_s": 4.5844686564731984e-05,
+      "slope_angstrom2_per_ps": 2.750681193883919,
+      "intercept_angstrom2": -8.724434587243184,
+      "r_squared": 0.9997552221039075,
+      "rmse_angstrom2": 3.106195964918489,
+      "fit_start_ps": 250.09999072489026,
+      "fit_stop_ps": 499.9999814571977,
+      "n_fit_points": 2500,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 1.004931778941384,
+      "local_loglog_slopes": [
+        0.9839295880250173,
+        1.0014067261983182,
+        1.0418180139998656
+      ],
+      "local_window_bounds_ps": [
+        [
+          250.09999072489026,
+          374.99998609289827
+        ],
+        [
+          312.59998840704,
+          437.49998377504795
+        ],
+        [
+          375.0999860891897,
+          499.9999814571977
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "all_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": 0.45311175851688884,
+      "D_cm2_per_s": 4.531117585168888e-05,
+      "slope_angstrom2_per_ps": 2.718670551101333,
+      "intercept_angstrom2": 4.024332889125675,
+      "r_squared": 0.9999377317662086,
+      "rmse_angstrom2": 2.9727197411763466,
+      "fit_start_ps": 20.099999254579345,
+      "fit_stop_ps": 499.9999814571977,
+      "n_fit_points": 4800,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 0.9880835403840253,
+      "local_loglog_slopes": [
+        0.9867398555970344,
+        0.9847887476331804,
+        1.0071929673296034
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.099999254579345,
+          259.9999903577428
+        ],
+        [
+          140.0999948043068,
+          379.9999859074702
+        ],
+        [
+          260.0999903540342,
+          499.9999814571977
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 100,
+      "D_angstrom2_per_ps": 0.46155286525328676,
+      "D_cm2_per_s": 4.615528652532868e-05,
+      "slope_angstrom2_per_ps": 2.7693171915197206,
+      "intercept_angstrom2": 1.2887287988109435,
+      "r_squared": 0.9999831937354654,
+      "rmse_angstrom2": 0.2621868811002167,
+      "fit_start_ps": 20.099999254579345,
+      "fit_stop_ps": 99.99999629143953,
+      "n_fit_points": 800,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 0.9928158772045599,
+      "local_loglog_slopes": [
+        0.9968846409815049,
+        0.9904740432932597,
+        0.9867037209931154
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.099999254579345,
+          59.99999777486372
+        ],
+        [
+          40.09999851286725,
+          79.99999703315163
+        ],
+        [
+          60.09999777115516,
+          99.99999629143953
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 100,
+      "requested_stop_ps": 250,
+      "D_angstrom2_per_ps": 0.4457693335008321,
+      "D_cm2_per_s": 4.457693335008321e-05,
+      "slope_angstrom2_per_ps": 2.6746160010049924,
+      "intercept_angstrom2": 10.545907052050913,
+      "r_squared": 0.9999832736218202,
+      "rmse_angstrom2": 0.47365982471579426,
+      "fit_start_ps": 100.09999628773097,
+      "fit_stop_ps": 249.99999072859885,
+      "n_fit_points": 1500,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 0.9748268925553172,
+      "local_loglog_slopes": [
+        0.9659594364261759,
+        0.9761487551926403,
+        0.9897163545788412
+      ],
+      "local_window_bounds_ps": [
+        [
+          100.09999628773097,
+          174.99999351001918
+        ],
+        [
+          137.5999948970208,
+          212.499992119309
+        ],
+        [
+          175.09999350631062,
+          249.99999072859885
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 250,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": 0.4627541446408138,
+      "D_cm2_per_s": 4.627541446408138e-05,
+      "slope_angstrom2_per_ps": 2.776524867844883,
+      "intercept_angstrom2": -21.667911344666138,
+      "r_squared": 0.9997823388728828,
+      "rmse_angstrom2": 2.9565730161965194,
+      "fit_start_ps": 250.09999072489026,
+      "fit_stop_ps": 499.9999814571977,
+      "n_fit_points": 2500,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 1.018207418287238,
+      "local_loglog_slopes": [
+        0.9934784955276317,
+        1.0236393330885132,
+        1.0452273933640428
+      ],
+      "local_window_bounds_ps": [
+        [
+          250.09999072489026,
+          374.99998609289827
+        ],
+        [
+          312.59998840704,
+          437.49998377504795
+        ],
+        [
+          375.0999860891897,
+          499.9999814571977
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "bulk_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": 0.45239846607072415,
+      "D_cm2_per_s": 4.5239846607072416e-05,
+      "slope_angstrom2_per_ps": 2.714390796424345,
+      "intercept_angstrom2": 2.7361081694163336,
+      "r_squared": 0.9998746948234069,
+      "rmse_angstrom2": 4.210509782768156,
+      "fit_start_ps": 20.099999254579345,
+      "fit_stop_ps": 499.9999814571977,
+      "n_fit_points": 4800,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 0.9868508708684383,
+      "local_loglog_slopes": [
+        0.9830691742672424,
+        0.9844217282620199,
+        1.0213302530269643
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.099999254579345,
+          259.9999903577428
+        ],
+        [
+          140.0999948043068,
+          379.9999859074702
+        ],
+        [
+          260.0999903540342,
+          499.9999814571977
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "all_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 100,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.13444337929246614,
+      "intercept_angstrom2": 2.7216998884284966,
+      "r_squared": 0.9973576490739587,
+      "rmse_angstrom2": 0.15981157710689117,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 99.900001488626,
+      "n_fit_points": 800,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.7214639068648022,
+      "local_loglog_slopes": [
+        0.7188378318188843,
+        0.7232965101654268,
+        0.7237635092337386
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          59.900000892579556
+        ],
+        [
+          40.00000059604645,
+          79.90000119060278
+        ],
+        [
+          60.00000089406967,
+          99.900001488626
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "all_origins",
+      "requested_start_ps": 100,
+      "requested_stop_ps": 250,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.09883925068544809,
+      "intercept_angstrom2": 6.336557985339726,
+      "r_squared": 0.998777810452041,
+      "rmse_angstrom2": 0.1497148330547976,
+      "fit_start_ps": 100.00000149011612,
+      "fit_stop_ps": 249.90000372380018,
+      "n_fit_points": 1500,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.7228912935466356,
+      "local_loglog_slopes": [
+        0.7309488427788505,
+        0.7129323010483447,
+        0.7250145080253679
+      ],
+      "local_window_bounds_ps": [
+        [
+          100.00000149011612,
+          174.9000026062131
+        ],
+        [
+          137.50000204890966,
+          212.40000316500664
+        ],
+        [
+          175.0000026077032,
+          249.90000372380018
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "all_origins",
+      "requested_start_ps": 250,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.08908241643592237,
+      "intercept_angstrom2": 8.7844413995418,
+      "r_squared": 0.9998167520539889,
+      "rmse_angstrom2": 0.08703635595245766,
+      "fit_start_ps": 250.0000037252903,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 2500,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.7846577921168034,
+      "local_loglog_slopes": [
+        0.7735632658000269,
+        0.7773200047596941,
+        0.8149584236346399
+      ],
+      "local_window_bounds_ps": [
+        [
+          250.0000037252903,
+          374.90000558644533
+        ],
+        [
+          312.5000046566129,
+          437.4000065177679
+        ],
+        [
+          375.00000558793545,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "all_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.09641964877041805,
+      "intercept_angstrom2": 6.088363398041174,
+      "r_squared": 0.9964681735839682,
+      "rmse_angstrom2": 0.7953973059480447,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 4800,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.7380913133966855,
+      "local_loglog_slopes": [
+        0.7231557253050247,
+        0.7483274984926397,
+        0.7850269314629084
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          259.9000038728118
+        ],
+        [
+          140.00000208616257,
+          379.90000566095114
+        ],
+        [
+          260.0000038743019,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 100,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.13185473971987363,
+      "intercept_angstrom2": 2.8362306852292294,
+      "r_squared": 0.9967402484346891,
+      "rmse_angstrom2": 0.17413899370582345,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 99.900001488626,
+      "n_fit_points": 800,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.7104951017522583,
+      "local_loglog_slopes": [
+        0.7114530819867846,
+        0.7115379791080444,
+        0.7056992193188566
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          59.900000892579556
+        ],
+        [
+          40.00000059604645,
+          79.90000119060278
+        ],
+        [
+          60.00000089406967,
+          99.900001488626
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 100,
+      "requested_stop_ps": 250,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.09082597662880013,
+      "intercept_angstrom2": 6.964506296346894,
+      "r_squared": 0.999130555424425,
+      "rmse_angstrom2": 0.11601668530968547,
+      "fit_start_ps": 100.00000149011612,
+      "fit_stop_ps": 249.90000372380018,
+      "n_fit_points": 1500,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.6829392826715885,
+      "local_loglog_slopes": [
+        0.6808825446030071,
+        0.6645464850286816,
+        0.719382947143553
+      ],
+      "local_window_bounds_ps": [
+        [
+          100.00000149011612,
+          174.9000026062131
+        ],
+        [
+          137.50000204890966,
+          212.40000316500664
+        ],
+        [
+          175.0000026077032,
+          249.90000372380018
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 250,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.09404044746538547,
+      "intercept_angstrom2": 6.305755440903372,
+      "r_squared": 0.9998567861263161,
+      "rmse_angstrom2": 0.08122462050577747,
+      "fit_start_ps": 250.0000037252903,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 2500,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.8420544958665169,
+      "local_loglog_slopes": [
+        0.8338361794098704,
+        0.8263536622957536,
+        0.8773649733254737
+      ],
+      "local_window_bounds_ps": [
+        [
+          250.0000037252903,
+          374.90000558644533
+        ],
+        [
+          312.5000046566129,
+          437.4000065177679
+        ],
+        [
+          375.00000558793545,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "cellulose_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 0.09607185265785427,
+      "intercept_angstrom2": 5.607383828317904,
+      "r_squared": 0.9984137684993372,
+      "rmse_angstrom2": 0.5306092070458914,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 4800,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 0.7341226282255178,
+      "local_loglog_slopes": [
+        0.6985747820265534,
+        0.767268978950549,
+        0.8428625820484504
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          259.9000038728118
+        ],
+        [
+          140.00000208616257,
+          379.90000566095114
+        ],
+        [
+          260.0000038743019,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    }
+  ]
+}

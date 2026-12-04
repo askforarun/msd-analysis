@@ -1,0 +1,139 @@
+{
+  "selection": "resname SOL and name OW",
+  "selected_atoms": 260,
+  "frames": 10001,
+  "dt_ps": 0.10000000149011612,
+  "elapsed_record_ps": 1000.0,
+  "max_fixed_lag_ps": 500.0000074505806,
+  "fixed_origins_per_atom": 5001,
+  "axes": "xyz",
+  "unwrap": "sequential MDAnalysis NoJump; once for both estimators",
+  "drift_removal": "none; matches production default",
+  "diffusion_fit": "not performed",
+  "smoothing": "none",
+  "all_origin_backend": "MDAnalysis EinsteinMSD fft=True",
+  "fixed_origin_backend": "production fixed_origin_msd",
+  "box_edge_min_angstrom": [
+    41.14408493041992,
+    46.14883041381836,
+    29.10693359375
+  ],
+  "box_edge_max_angstrom": [
+    41.14408493041992,
+    46.14883041381836,
+    29.10693359375
+  ],
+  "direct_checks": [
+    {
+      "lag_frames": 1,
+      "all_fft_minus_direct_angstrom2": -6.130373986223958e-13,
+      "fixed_fft_minus_direct_angstrom2": -1.0336176359260207e-13
+    },
+    {
+      "lag_frames": 100,
+      "all_fft_minus_direct_angstrom2": -7.052136652418994e-13,
+      "fixed_fft_minus_direct_angstrom2": -1.0080825063596421e-13
+    },
+    {
+      "lag_frames": 1000,
+      "all_fft_minus_direct_angstrom2": -1.4139800441625994e-12,
+      "fixed_fft_minus_direct_angstrom2": -1.7408297026122455e-13
+    },
+    {
+      "lag_frames": 5000,
+      "all_fft_minus_direct_angstrom2": -3.68771679859492e-12,
+      "fixed_fft_minus_direct_angstrom2": -1.1368683772161603e-13
+    },
+    {
+      "lag_frames": 9000,
+      "all_fft_minus_direct_angstrom2": -3.586819730116986e-11
+    },
+    {
+      "lag_frames": 10000,
+      "all_fft_minus_direct_angstrom2": -4.117883634080499e-08
+    }
+  ],
+  "shared_endpoint_difference_angstrom2": 3.574029960873304e-12,
+  "maximum_absolute_percent_difference_shared_range": 4.1992904263214585,
+  "lag_at_maximum_percent_difference_ps": 226.30000337213278,
+  "signed_percent_difference_at_maximum": -4.1992904263214585,
+  "rms_percent_difference_shared_positive_lags": 2.289584598814993,
+  "selected_lags": [
+    {
+      "requested_lag_ps": 1,
+      "actual_lag_ps": 1.0000000149011612,
+      "all_msd_angstrom2": 1.0396248440134448,
+      "all_origins_per_atom": 9991,
+      "fixed_msd_angstrom2": 1.0467758118342045,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 0.6878411825128784
+    },
+    {
+      "requested_lag_ps": 20,
+      "actual_lag_ps": 20.000000298023224,
+      "all_msd_angstrom2": 5.0084776362226835,
+      "all_origins_per_atom": 9801,
+      "fixed_msd_angstrom2": 5.04062017175942,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 0.6417625847876919
+    },
+    {
+      "requested_lag_ps": 100,
+      "actual_lag_ps": 100.00000149011612,
+      "all_msd_angstrom2": 15.861521307406916,
+      "all_origins_per_atom": 9001,
+      "fixed_msd_angstrom2": 15.695046361379243,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": -1.0495522012124627
+    },
+    {
+      "requested_lag_ps": 250,
+      "actual_lag_ps": 250.0000037252903,
+      "all_msd_angstrom2": 30.816711783704505,
+      "all_origins_per_atom": 7501,
+      "fixed_msd_angstrom2": 29.684306020426654,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": -3.6746482597687598
+    },
+    {
+      "requested_lag_ps": 500,
+      "actual_lag_ps": 500.0000074505806,
+      "all_msd_angstrom2": 53.50452852948203,
+      "all_origins_per_atom": 5001,
+      "fixed_msd_angstrom2": 53.504528529485604,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 6.679864413540144e-12
+    },
+    {
+      "requested_lag_ps": 750,
+      "actual_lag_ps": 750.0000111758709,
+      "all_msd_angstrom2": 72.55840380403448,
+      "all_origins_per_atom": 2501
+    },
+    {
+      "requested_lag_ps": 900,
+      "actual_lag_ps": 900.0000134110451,
+      "all_msd_angstrom2": 80.13899644169423,
+      "all_origins_per_atom": 1001
+    },
+    {
+      "requested_lag_ps": 999.9,
+      "actual_lag_ps": 999.9000148996711,
+      "all_msd_angstrom2": 91.26104775529751,
+      "all_origins_per_atom": 2
+    }
+  ],
+  "python_version": "3.12.16",
+  "numpy_version": "2.5.5",
+  "mdanalysis_version": "2.11.0",
+  "tidynamics_version": "1.1.2",
+  "input_sha256": {
+    "/mnt/scratch/users/ass2009/msd-analysis/examples/cellulose_water_10wt/output/production_nvt_300K.tpr": "3a75d3759f9885d6a2c63897b7a77120991d4fd22fdfcaa5faf3891599b4c1d6",
+    "/mnt/scratch/users/ass2009/msd-analysis/examples/cellulose_water_10wt/output/production_nvt_300K.xtc": "3acadba0879d4a0486fa664d3a4f5223d822ca77232bb1c8faa8b06ac596eb72"
+  },
+  "source_sha256": {
+    "compare_sampling.py": "f2e9e40c63ef2cd16fc4255a44b362dcb3cb13ff1f476b0d391fe09fa62d4c08",
+    "msd_blocks.py": "c15dcb33f1e2c3e2402eb174828db07afa67e470b1163fccc5e1c97acdb2b652"
+  },
+  "interpretation": "Single-record descriptive comparison; differences do not establish noise reduction or accuracy improvement."
+}

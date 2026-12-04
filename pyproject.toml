@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "md-msd-blocks"
+version = "0.1.0rc1"
+description = "Blockwise FFT mean squared displacement from MD trajectories"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+readme = "README.md"
+dependencies = ["MDAnalysis>=2.10", "tidynamics>=1.1", "numpy>=1.26"]
+
+[project.optional-dependencies]
+tutorial = ["matplotlib>=3.8"]
+test = ["pytest>=8"]
+
+[project.scripts]
+msd-blocks = "msd_blocks:main"
+
+[tool.setuptools]
+py-modules = ["msd_blocks"]

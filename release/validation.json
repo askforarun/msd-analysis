@@ -1,0 +1,38 @@
+{
+  "release": "0.1.0rc1",
+  "environment": "fresh Python 3.12.16 venv; pinned requirements installed successfully",
+  "environment_check": "strict pass",
+  "editable_install": "pass",
+  "cli_help": "pass",
+  "tests": {
+    "passed": 43,
+    "failed": 0,
+    "note": "39 core tests plus 4 separate legacy benchmark tests; no benchmark in tutorial release"
+  },
+  "saved_curves": {
+    "bulk_passed": 8,
+    "cellulose_passed": 0,
+    "checks": "expected outcomes, input hashes, implementation hashes and output files pass"
+  },
+  "trajectory_cli": {
+    "bulk_exit": 0,
+    "bulk_D_cm2_per_s": 4.615528652532868e-05,
+    "cellulose_exit": 1,
+    "cellulose_D_cm2_per_s": null,
+    "cellulose_outputs_preserved": true
+  },
+  "automatic_saved_curves": {
+    "tip3p_1ns": {
+      "status": "candidate_identified",
+      "D_cm2_per_s": 4.5239846607072416e-05
+    },
+    "cellulose_water_10wt": {
+      "status": "inconclusive",
+      "D_cm2_per_s": null
+    }
+  },
+  "human_reader_trial": "not yet performed",
+  "public_deposit": "not yet performed",
+  "affiliation": "not supplied",
+  "data_redistribution_terms": "not assigned"
+}

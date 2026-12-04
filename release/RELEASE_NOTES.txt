@@ -1,0 +1,47 @@
+md-msd-blocks 0.1.0rc1 — RELEASE CANDIDATE
+
+Software/tutorial source repository: https://github.com/askforarun/msd-analysis
+Prepared as a release candidate. No data DOI or archival accession is assigned. The initial local Git tag identifies the curated software/tutorial
+snapshot; the separate data bundle is identified by its SHA-256 manifest.
+
+Included teaching workflow
+- Manual-first walkthrough, expected-output and environment checks.
+- Fixed-origin FFT MSD; configurable maximum lag capped at half each block.
+- Descriptive supplied-window and automatic screening, candidate audit trail,
+  apparent coefficients, boundary sensitivity and explicit abstention.
+- Common-window replica screening and conditional bootstrap reporting.
+- Bulk-water and cellulose-water saved-curve examples; no synthetic benchmark
+  is part of this tutorial release.
+
+Licensing
+Original code and associated original documentation: MIT (LICENSE).
+The MIT grant does not relicense third-party force fields, dependencies or
+molecular datasets. No third-party force-field distribution is bundled here.
+Dataset redistribution terms must be confirmed before a public data deposit;
+this local data bundle is a concrete review artifact, not a public license grant.
+
+Reproduction scope
+The software/tutorial bundle includes saved CSVs and figures. The separate
+trajectory bundle restores matching topology and production-coordinate paths.
+These reproduce analysis from existing production trajectories; they are not a
+complete independent reproduction of system construction and simulation.
+The local cellulose setup retains additional force fields, equilibration outputs
+and provenance, which require separate preparation and rights review for deposit.
+Bulk-water original simulation inputs also need collection from their source.
+No equilibrium cellulose diffusivity or validated uncertainty coverage is claimed.
+
+Remaining before public release/submission
+- Confirm affiliation and maintenance contact/commitment.
+- Select a public data archive destination, confirm dataset terms, publish the
+  licensed data and replace missing archive identifiers in the manuscript.
+- Complete dataset redistribution terms and simulation-generation provenance.
+- Obtain an independent human reader's completion record; automated checks do
+  not establish tutorial usability.
+- Incorporate journal editorial advice and the official journal template.
+
+Using local bundles
+Extract the tutorial archive in a new directory. The archive creates
+md-msd-blocks-0.1.0rc1/. Extract the trajectory archive into the same parent
+directory to restore the documented data paths. Check manifest.json SHA-256
+identities before analysis. The software archive does not include force fields
+or legacy synthetic benchmark material.

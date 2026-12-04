@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
+\title{FFT-Accelerated Mean-Squared Displacement Analysis with Fixed Time Origins: A Reproducible MDAnalysis Tutorial}
+\author{Arun Srikanth Sridhar\\Affiliation to be confirmed}
+\date{Working draft --- 4 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Mean-squared displacement (MSD) estimation and interpretation are distinct tasks. MDAnalysis provides trajectory processing and MSD estimators, while users must assess coordinate unwrapping, time-origin support, observation-window sensitivity, and whether a diffusion coefficient is warranted. This tutorial guides readers with basic Python and molecular-dynamics knowledge through the same sequence for two molecular examples: bulk water and water in cellulose at approximately 10 wt\% hydration. Readers calculate MSD curves, inspect contributing origin counts, compare all-available and fixed-origin conventions, examine global and local log--log slopes, and report or withhold a diffusion estimate using an explicit criterion. The bulk-water example illustrates nearly overlapping sampling conventions and a candidate diffusive interval. The worked examples use identical reporting conventions for origin counts, curve differences, fitted intervals, and accepted or withheld coefficients. For high-throughput analysis, machine-readable acceptance or rejection decisions and traceable analysis parameters support consistent processing across many trajectories. Scripts and saved curves reproduce the figures and diagnostics without smoothing. The slope screen is a configurable descriptive rule rather than proof of diffusion or an uncertainty calculation.
+\end{abstract}
+
+\section{Audience, prerequisites, and learning outcomes}
+The intended reader has run a molecular-dynamics simulation and understands trajectories, periodic boundaries, and basic Python arrays. Linear regression and logarithms are used below. The worked environment uses Python~3.12, MDAnalysis~2.11.0, NumPy~2.5.5, tidynamics~1.1.2, and Matplotlib. A modest workstation is sufficient for reanalyzing the saved curves; reading the molecular trajectories requires the local input files or a future public data release.
+
+After completing both examples, the reader should be able to:
+\begin{enumerate}
+\item distinguish simulation time from displacement lag and count the origins contributing at each lag;
+\item prepare continuous particle coordinates and retain a fixed atom identity selection;
+\item distinguish truncating a curve from changing its origin set;
+\item assess a proposed interval using MSD shape, log--log slopes, and fit residuals;
+\item reproduce a complete fit report, including the reason for withholding a coefficient when a requested interval fails the stated screen.
+\end{enumerate}
+Allow approximately 30--60 minutes for the saved-curve exercises, depending on familiarity with Python; this is a planning estimate, not a measured learner completion time. Trajectory processing is an optional second route. Readers do not need GROMACS or a scheduler to complete the saved-curve route.
+
+The teaching sequence is \emph{calculate, inspect sampling, assess the regime, then report or withhold}. Both examples use the same sequence. The material supplements established transport-property guidance \cite{Maginn2019}; it does not introduce a new diffusion theory or establish superiority of one sampling convention.
+
+\section{Install and check the teaching environment}
+Work from the root of an extracted release or checkout. Use Python 3.12 and create an isolated environment:
+\begin{verbatim}
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-tutorial.txt
+python -m pip install --no-deps -e .
+python tools/check_environment.py
+\end{verbatim}
+The requirements file pins the worked analysis dependencies; \texttt{environment-observed.txt} records the full measured environment. Pinning versions is not a guarantee across platforms. The environment checker reports missing packages and version differences before analysis.
+
+Start with saved curves, which are small and need no trajectory download:
+\begin{verbatim}
+python preprint/run_tutorial.py --output reader-results
+python tools/check_tutorial_results.py reader-results
+\end{verbatim}
+The first command writes a combined PDF/PNG figure, a LaTeX table, a CSV fit report and a JSON provenance report. Its expected console summary is eight of eight passing windows for bulk water and zero of eight for cellulose--water. These counts combine four windows and two estimators per trajectory; they are not independent replicas. The second command checks the expected outcomes and verifies the analyzed source hashes. Choose a new output directory for every run. A saved-curve exercise reproduces interpretation but cannot validate trajectory unwrapping.
+
+\section{What an MSD curve estimates}
+For $A$ selected atoms at saved frames $t=0,\ldots,N-1$, separated by $\Delta t$, define
+\begin{equation}
+ q_a(t,\ell)=\sum_{\alpha\in\mathcal S}[r_{a\alpha}(t+\ell)-r_{a\alpha}(t)]^2,
+\end{equation}
+where $\mathcal S$ contains the analyzed Cartesian directions and positions are unwrapped. The displacement lag is $\tau=\ell\Delta t$; it is not the absolute time at which an origin occurs. For the all-available-origin estimator,
+\begin{equation}
+ \widehat M_{\mathrm{all}}(\ell)=\frac{1}{A(N-\ell)}
+ \sum_{a=1}^{A}\sum_{t=0}^{N-\ell-1}q_a(t,\ell).
+ \label{eq:all}
+\end{equation}
+There are $N-\ell$ origins per atom. MDAnalysis EinsteinMSD implements this windowed convention, including an FFT option. In version 2.11.0, it averages over all available time origins at each lag and does not expose a dedicated maximum-lag parameter \cite{MDAnalysisMSD}. GROMACS exposes origin spacing and maximum-lag controls and explicitly discusses poor long-lag sampling \cite{GromacsMSD}. These are valid computational choices; interpretation requires the associated sampling information.
+
+For comparison, the supplied helper evaluates
+\begin{equation}
+ \widehat M_{\mathrm{fixed}}(\ell;L)=\frac{1}{A K}
+ \sum_{a=1}^{A}\sum_{t=0}^{K-1}q_a(t,\ell),\qquad K=N-L,\quad 0\leq\ell\leq L.
+ \label{eq:fixed}
+\end{equation}
+Our implementation provides a configurable maximum lag through \texttt{--max-lag-ps}, capped at half the block length: $L\leq\lfloor N/2\rfloor$. It uses the same eligible origin set at every reported lag. Both approaches estimate MSD, but their finite-record results can differ because they average different displacement observations. This is an implementation and sampling distinction; fixed origins do not inherently improve accuracy or reduce noise. At $\ell=L$, Eqs.~\ref{eq:all} and \ref{eq:fixed} have identical origins. At shorter lags, the fixed-origin estimator omits some valid all-origin observations. Constant counts do not imply independent observations, constant uncertainty, or improved precision. Related blockwise multiple-origin analyses have precedent \cite{Bengtson2014}.
+
+Three curves clarify the distinction: all origins over the full range; the same all-origin curve cropped to half-range; and fixed origins over that half-range. Cropping an MDAnalysis result retains its all-available-origin convention and leaves every retained value unchanged. Its \texttt{start}, \texttt{stop}, and \texttt{step} controls select trajectory frames rather than independently limiting displacement lag. Any difference within the shared range arises from changing origins. Numerical validation of our implementation therefore uses direct displacement calculations with identical origins; the MDAnalysis comparison checks the expected convention-dependent differences and agreement at the shared maximum lag. A \emph{block} is a complete time segment used to calculate a curve, not the interval over which that curve is fitted. With \texttt{--block-ps 1000}, a 5~ns record yields five nominal 1~ns blocks. One 1~ns record provides only one such block. A block of $N$ frames spans $(N-1)\Delta t$ between its first and last timestamps.
+
+\section{Prepare the coordinates and calculate the curves}
+MDAnalysis supplies topology and trajectory reading \cite{MDAnalysis2011}. Both examples use a static selection of water oxygens: \texttt{name O} for the bulk dataset and \texttt{resname SOL and name OW} for cellulose--water. Selecting water that remains close to cellulose would define a different, residence-conditioned observable; that selection is not used here.
+
+Periodic crossings must be unwrapped before computing displacements. The comparison script reads frames sequentially, applies NoJump once, and passes exactly the same resulting coordinates to MDAnalysis EinsteinMSD and the fixed-origin helper. Valid boxes and sufficiently frequent coordinate saving are required. Already-unwrapped input must not be unwrapped again. Fluctuating-cell diffusion requires separate attention to the unwrapping convention \cite{VonBulow2020}; the illustrated production records have fixed boxes.
+
+From the repository root, install the package and plotting dependency, then reproduce the bulk comparison in a fresh directory:
+\begin{verbatim}
+python -m pip install -e . matplotlib
+python examples/tip3p_1ns/compare_sampling.py \
+  --output examples/tip3p_1ns/sampling_tutorial
+\end{verbatim}
+For the completed cellulose--water example:
+\begin{verbatim}
+python examples/tip3p_1ns/compare_sampling.py \
+  --topology examples/cellulose_water_10wt/output/production_nvt_300K.tpr \
+  --trajectory examples/cellulose_water_10wt/output/production_nvt_300K.xtc \
+  --selection 'resname SOL and name OW' \
+  --output examples/cellulose_water_10wt/sampling_tutorial
+\end{verbatim}
+These commands require the molecular input files. A reader with only the saved CSV curves can still reproduce the diagnostic figure and table below:
+\begin{verbatim}
+python preprint/run_tutorial.py --output preprint/tutorial_results_new
+\end{verbatim}
+Saved-curve reanalysis reproduces interpretation, not trajectory generation or unwrapping. The original comparison checks representative lags against direct displacement sums and records input hashes. No smoothing filter is applied.
+
+\section{Example one: bulk water}
+\subsection{Calculate and inspect sampling}
+The bulk example contains 520 waters at 300~K, sampled over 10,000 frames at approximately 0.1~ps spacing. The full all-origin curve reaches approximately 999.9~ps; the fixed-origin curve reaches approximately 500~ps with 5000 origins per oxygen. The all-origin count declines from 9800 at 20~ps to 5000 at 500~ps and one at the final lag. These counts describe available displacement observations, not effective independent sample sizes.
+
+The two conventions differ by at most 0.7915\% over the shared positive-lag range, near 290~ps. Their curves nearly overlap, providing a reference for reproducing the comparison and quantifying a small origin-convention effect.
+
+\subsection{Assess the interval and report conditionally}
+Define the local scaling exponent by
+\begin{equation}
+ \alpha(\tau)=\frac{d\log M(\tau)}{d\log\tau}.
+\end{equation}
+Normal diffusion has asymptotic $M(\tau)\propto\tau$ and $\alpha\approx1$. A proposed interval must also be considered in relation to short-time transients, stationarity and observation-window sensitivity. Here the helper requires at least nine positive points, a global log--log regression slope within $1\pm0.1$, and the same condition in three overlapping half-window segments. The tolerance is configurable; these values are operational teaching choices, not universal statistical acceptance limits. This first exercise screens a supplied interval. The later automatic exercise searches a constrained candidate grid, not all possible intervals.
+
+For the bulk fixed-origin 20--100~ps interval, the global slope is approximately 0.9928 and local slopes are approximately 0.9969, 0.9905, and 0.9867. This interval passes the stated screen. An ordinary least-squares fit with a free intercept,
+\begin{equation}
+ M(\tau)=b+2dD\tau,\qquad d=|\mathcal S|,
+\end{equation}
+gives $D\approx4.6155\times10^{-5}$~cm$^2$/s for the simulated finite system, with $R^2\approx0.999983$ and residual RMSE approximately 0.2622~\AA$^2$. This is a conditional fit result, not an uncertainty-qualified or infinite-system-size diffusion estimate. A linear MSD with a sizable intercept can fail this log--log screen while free-intercept ordinary least squares still recovers its slope: the screen tests approximate proportionality to lag, whereas the fit permits an additive offset. Such a rejection is inconclusive about the physical mechanism.
+
+The conversion is $1$~\AA$^2$/ps $=10^{-4}$~cm$^2$/s.
+
+To run the screened CLI fit directly:
+\begin{verbatim}
+python msd_blocks.py examples/tip3p_1ns/topology.pdb \
+  examples/tip3p_1ns/trajectory.dcd --selection 'name O' \
+  --block-ps 1000 --max-lag-ps 500 --fit-ps 20 100 \
+  --output bulk_fit_tutorial
+\end{verbatim}
+Inspect the actual fitted timestamps in the report. Reader precision can place a nominal boundary slightly above or below its requested decimal value. The saved-curve tutorial snaps a nominal 500~ps endpoint to the last retained lag only when the discrepancy is within a small timestamp tolerance; it records the actual fitted interval.
+
+\section{Example two: water in cellulose}
+\subsection{Calculate and inspect sampling}
+The second example contains 32 finite cellulose DP8 chains and 260 waters, corresponding to 10.015 wt\% water on a total-mass basis. CHARMM36 parameters and CHARMM-modified TIP3P water were used. The preparation retains a local 21-stage heating/compression protocol, followed by 1~ns NPT at 300~K and 1~bar, 200~ps NVT relaxation, and 1~ns NVT production at 300~K. Production uses a 1~fs timestep and saves coordinates every 0.1~ps, giving 10,001 frames including the initial frame. Full protocol files and input hashes accompany the example.
+
+The initial structure comprises aligned finite I-beta chains; completing this preparation does not demonstrate that it becomes an equilibrated amorphous matrix. Water distribution, density and structural stationarity still require assessment. The example is used here to illustrate interpretation of a finite record, not to determine an equilibrium cellulose-water transport property.
+
+The fixed-origin curve uses 5001 origins over approximately 0--500~ps. The all-origin count declines to one at the full-record endpoint. The maximum difference between conventions on the shared range is 4.1993\%, near 226.3~ps. A late upturn in the full-range curve has fewer contributing origins, but this observation alone cannot establish that the change is purely statistical noise.
+
+\subsection{Assess the interval and withhold the coefficient}
+Both estimators fail the configured slope screen in the four tested windows: 20--100, 100--250, 250--500, and 20--500~ps. The fixed-origin global slopes are approximately 0.711, 0.683, 0.842, and 0.734. These are below the near-unit band. The 250--500~ps linear fit gives $R^2\approx0.99986$; its diagnostics and the separate slope-screen decision are retained together in the exported report. The distinction between linear-fit quality and a diffusive regime follows established analysis practice, rather than being a result introduced here.
+
+The appropriate output is \emph{no diffusive regime identified in the requested window}, with $D$ withheld. This does not establish that every possible interval fails, or that normal diffusion is absent at longer times. It also does not identify a mechanism for the sublinear-looking behavior. A longer stationary record and comparison between observation blocks would be needed to assess its persistence.
+
+The corresponding CLI exercise deliberately returns a nonzero status:
+\begin{verbatim}
+python msd_blocks.py \
+  examples/cellulose_water_10wt/output/production_nvt_300K.tpr \
+  examples/cellulose_water_10wt/output/production_nvt_300K.xtc \
+  --selection 'resname SOL and name OW' --block-ps 1000 \
+  --max-lag-ps 500 --fit-ps 20 100 --output cellulose_fit_tutorial
+\end{verbatim}
+Read the error and then inspect the saved files: \texttt{msd.csv} remains available; \texttt{diffusion\_fits.csv} records fit diagnostics and the rejection reason; JSON coefficient fields are null. If any block fails, the overall mean is withheld instead of silently averaging only accepted blocks. The block CLI uses 10,000 frames and discards the extra endpoint; the comparison curves use all 10,001. That convention difference is recorded in the assessment outputs.
+
+\input{tutorial_results/tutorial_table.tex}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{tutorial_results/tutorial_diagnostics.pdf}
+\caption{The same diagnostic sequence for bulk water (left) and cellulose--water (right). Top: MSD over the common lag range. Middle: global slopes (dots) and ranges of three local slopes (lines); the shaded band is the configurable $1\pm0.1$ criterion. These lines are diagnostic ranges, not uncertainty bars. Bottom: origin counts over the full available lag range. Both datasets use the same configured screen and output schema.}
+\label{fig:tutorial}
+\end{figure}
+
+\section{Interpretation exercises and reporting}
+\begin{enumerate}
+\item Crop the all-origin curve to half-range without recalculating it. Explain why the retained values and a fit over the same points are unchanged.
+\item Compare fixed-origin and all-origin MSD at their common maximum lag. Explain their agreement from Eqs.~\ref{eq:all} and \ref{eq:fixed}.
+\item Read the CSV and JSON outputs for both examples. Identify the fields that distinguish accepted and withheld coefficients, and reproduce the recorded decision using the reported local slopes.
+\item Repeat the screen over the supplied windows and inspect all local slopes. If changing the tolerance changes the decision, report that sensitivity rather than presenting the threshold as a physical law.
+\item Explain what additional observations would be needed to distinguish sampling fluctuations, transient relaxation and persistent confinement. Do not interpret nonoverlapping blocks as independent replicas without checking their dependence.
+\end{enumerate}
+For high-throughput campaigns, the practical benefit is applying the same explicit checks to every record and retaining both successful and rejected outcomes. The CLI writes machine-readable fit diagnostics, actual fitted boundaries, the configured tolerance and rejection reasons. The comparison and tutorial scripts additionally record input or saved-curve hashes and implementation hashes. Together these records help distinguish a change in molecular behavior from a change in analysis settings or code. Provenance records make the calculation traceable; they do not by themselves establish physical validity.
+
+\section{Optional extension: automatic selection and replicas}
+Complete the manual examples first. Reproduce the automatic decisions from saved curves:
+\begin{verbatim}
+python preprint/check_automatic_windows.py \
+  --min-start-ps 20 --output automatic-reader.json
+\end{verbatim}
+For bulk water the expected selected interval is approximately 20.1--500 ps and apparent $D$ is approximately $4.524\times10^{-5}$ cm$^2$/s; cellulose--water is inconclusive. This command saves an inconclusive scientific result normally; the trajectory CLI instead exits nonzero after exporting a rejected requested fit. With the same molecular inputs, replace \texttt{--fit-ps 20 100} in the bulk CLI exercise by \texttt{--auto-fit --auto-min-start-ps 20} and choose a fresh output directory.
+
+The CLI supports either a supplied interval or automatic candidate-window selection using \texttt{--auto-fit}. Automatic mode requires an explicit, physically motivated minimum start lag via \texttt{--auto-min-start-ps} to exclude short-time motion. It uses up to 25 logarithmically spaced lag targets mapped to saved-lag indices as endpoints. By default, candidates contain at least 20 points, span a lag ratio of at least three and cover at least 25\% of the available positive-lag range. With eligible lags 20--500 ps, the default 25\% span requires a duration of at least 120 ps. Consequently, the earlier 20--100 ps manual interval is excluded from this default automatic search; changing the search settings changes the question being asked. Candidates undergo the same global and local slope screen; the widest passing interval is selected, with earliest start breaking ties. These configurable limits are operational choices, not universal physical criteria. The search records every candidate and its diagnostics and abstains when none qualifies. The longest candidate is surfaced alongside the selected interval, with a flag when a shorter interval is chosen after a longer one fails. It does not exhaust all possible intervals or prove normal diffusion. Input and source hashes, software versions, options and output identities accompany the exported results for reproducibility.
+
+The selected estimate is an apparent $D$ over the reported interval. The export reports its range across qualifying windows and endpoint perturbations of plus or minus 10\% of interval duration, including failed perturbed screens. These are sensitivity diagnostics, not confidence intervals. Failure to find a qualifying candidate is inconclusive and does not diagnose subdiffusion. No finite-record screen can rule out a later crossover. Displacements relative to molecular or box size are contextual diagnostics rather than universal rejection criteria in confined systems.
+
+For independent replicas of the same system on matching lag grids, the Python replica-analysis function selects a common window on the equally weighted replica-mean MSD and fits each replica over that interval. It bootstraps whole replicas, repeating selection in each sample and recording selection failures. Each original replica must also pass the screen over the common window before its coefficient is quoted. Bootstrap selection failures are reported as a fraction, with 2.5th and 97.5th percentiles explicitly conditional on successful selections. A configurable reporting limit defaults to a 5\% failure fraction; this is an operational policy rather than a physical threshold. The conditional range is withheld from the reported result if that limit is exceeded, any original replica fails, no mean window qualifies, or fewer than two bootstrap selections succeed. Raw conditional percentiles and failures remain available. These percentiles are not a validated 95\% confidence interval, particularly with few replicas. The blockwise CLI does not infer independence or provide replica uncertainty. These capabilities have unit tests; the molecular examples here are single trajectories and do not demonstrate replica-based uncertainty.
+
+Fixed-origin sampling and automatic near-unit log--log slope screening already appear in PyLAT \cite{PyLATsource}. Its inspected source computes molecular center-of-mass MSD using direct displacement loops and scans backward for a fit start using two-point log--log secants; the subsequent fit extends to the last lag. Our FFT evaluation and candidate search differ from those implementation choices. Our contribution is a documented, inspectable workflow, not a claim that these ideas are new.
+
+A useful report states the selection, coordinate convention, saved-frame interval, analyzed axes, origin rule, retained lags, proposed fit interval, and the criterion used to accept or reject it. Accepted fits should include $D$, slope, intercept, $R^2$, residual RMSE, and point count. Rejected fits should retain the curve and explain the reason. Quantities at different lags are correlated; ordinary least-squares fit quality and the slope screen do not quantify diffusion uncertainty. Covariance-aware inference and suitable replication address that separate problem \cite{Bullerjahn2020,McCluskey2025}.
+
+\section{Troubleshooting and exercise answers}
+If installation or import fails, run \texttt{python tools/check\_environment.py} inside the activated environment. If an output directory already exists, choose a new name. An empty selection means the topology's atom names do not match the requested selection. A nonuniform-clock error requires checking timestamps and saved-frame spacing; changing the fit interval cannot repair it. A missing-box error requires valid box information or independently verified unwrapped coordinates. Do not disable unwrapping merely to suppress an error.
+
+A nonzero cellulose fit exit is expected: inspect the retained MSD, null coefficient and screening reason. It is a scientific abstention, not a lost output. A block with no qualifying automatic window may need a longer stationary trajectory or revised, justified search limits; do not tune thresholds simply to force acceptance. Root-level \texttt{docs/TUTORIAL.rst} gives the input paths, output fields, resource guidance and a reader completion checklist.
+
+For exercise 1, cropping leaves retained observations and fits unchanged. For exercise 2, both estimators use exactly $N-L$ origins at lag $L$. For exercise 3, inspect the null or numeric coefficient together with the status, reason, global slope and all three local slopes; $R^2$ alone does not determine acceptance. For exercise 4, retain every tested setting and decision, rather than selecting only favorable results. For exercise 5, compare temporal blocks and structural/thermodynamic stationarity, extend observation time and obtain independent replicas where uncertainty is required; the current cellulose example does not establish the physical cause of its curve shape.
+
+\section{Implementation and reproducibility}
+The accompanying fixed-origin implementation expands squared displacements into position-square sums and a cross-correlation. Prefix sums evaluate the square terms and zero-padded FFTs evaluate the linear cross-correlation. This changes computational cost, not the definition of the estimator. Direct-displacement checks, periodic-crossing tests, fit-diagnostic tests, and regime-screen rejection tests accompany the code. The screen also rejects test cases where a global slope near one conceals local slope changes. Its closed slope boundary includes a recorded $10^{-12}$ absolute allowance for floating-point roundoff. Regression checks cover offset lines, threshold-edge power laws, a curve approaching a plateau, hidden replica failures and high-offset coordinates. These checks establish implementation behavior, not universal discrimination between diffusive and anomalous motion.
+
+The block buffer uses double precision, and each particle is recentered before FFT evaluation. Coordinates already rounded by a trajectory reader or unwrapping cannot regain their lost precision; large absolute coordinates can obscure small displacements. Double-precision buffering doubles the earlier buffer memory requirement.
+
+The comparison CSVs preserve every lag and origin count. \texttt{preprint/run\_tutorial.py} regenerates the combined figure, table and fit assessments from those saved curves, recording input and implementation hashes. The general CLI reports coefficients only after its screen passes. The Python functions \texttt{fit\_diffusion} and \texttt{fit\_diffusion\_diagnostics} retain unchecked linear-fitting behavior; \texttt{checked\_diffusion\_fit} provides the screened result. Thus readers using the Python API must explicitly select the screened interface.
+
+The working software and saved curves are available at \url{https://github.com/askforarun/msd-analysis}, with release candidate \texttt{v0.1.0rc1}. Full molecular inputs have a prepared local bundle but no public archived release. Before submission, the molecular inputs, simulation provenance, software revision and environment must be deposited; author affiliation, data redistribution terms and maintenance arrangements must be confirmed. Original code is released locally under the MIT license; third-party materials retain their own terms. Editorial scope advice is still needed for the new accompanying implementation and the choice of a LiveCoMS training/tutorial category. This draft has not been converted to the journal's official template or submitted.
+
+\begin{thebibliography}{9}
+\bibitem{Bengtson2014} A. Bengtson, H. O. Nam, S. Saha, R. Sakidja, and D. Morgan, ``First-principles molecular dynamics modeling of the LiCl--KCl molten salt system,'' \emph{Comput. Mater. Sci.} \textbf{83}, 362--370 (2014). \url{https://doi.org/10.1016/j.commatsci.2013.10.043}.
+\bibitem{MDAnalysis2011} N. Michaud-Agrawal, E. J. Denning, T. B. Woolf, and O. Beckstein, ``MDAnalysis: A toolkit for the analysis of molecular dynamics simulations,'' \emph{J. Comput. Chem.} \textbf{32}, 2319--2327 (2011). \url{https://doi.org/10.1002/jcc.21787}.
+\bibitem{Maginn2019} E. J. Maginn, R. A. Messerly, D. J. Carlson, D. R. Roe, and J. R. Elliott, ``Best Practices for Computing Transport Properties 1. Self-Diffusivity and Viscosity from Equilibrium Molecular Dynamics,'' \emph{Living J. Comput. Mol. Sci.} \textbf{1}, 6324 (2019). \url{https://doi.org/10.33011/livecoms.1.1.6324}.
+\bibitem{GromacsMSD} GROMACS Developers, ``gmx msd,'' GROMACS 2026.4 documentation. \url{https://manual.gromacs.org/documentation/2026.4/onlinehelp/gmx-msd.html}. Accessed 3 December 2026.
+\bibitem{MDAnalysisMSD} MDAnalysis Developers, ``Mean Squared Displacement --- MDAnalysis.analysis.msd,'' version 2.11.0. \url{https://docs.mdanalysis.org/2.11.0/documentation_pages/analysis/msd.html}. Accessed 3 December 2026.
+\bibitem{Bullerjahn2020} J. T. Bullerjahn, S. von B\"ulow, and G. Hummer, ``Optimal estimates of diffusion coefficients from molecular dynamics simulations,'' \emph{J. Chem. Phys.} \textbf{153}, 024116 (2020). \url{https://doi.org/10.1063/5.0008312}.
+\bibitem{McCluskey2025} A. R. McCluskey, S. W. Coles, and B. J. Morgan, ``Accurate Estimation of Diffusion Coefficients and their Uncertainties from Computer Simulation,'' \emph{J. Chem. Theory Comput.} \textbf{21}, 79 (2025). \url{https://doi.org/10.1021/acs.jctc.4c01249}.
+\bibitem{PyLATsource} MaginnGroup, ``PyLAT: Python LAMMPS Analysis Tools,'' source files \texttt{src/MSD.py} and \texttt{src/calcDiffusivity.py}, master branch. \url{https://github.com/MaginnGroup/PyLAT}. Accessed 4 December 2026.
+\bibitem{VonBulow2020} S. von B\"ulow, J. T. Bullerjahn, and G. Hummer, ``Systematic errors in diffusion coefficients from long-time molecular dynamics simulations at constant pressure,'' \emph{J. Chem. Phys.} \textbf{153}, 021101 (2020). \url{https://arxiv.org/abs/2003.09205}.
+\end{thebibliography}
+\end{document}
