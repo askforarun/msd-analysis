@@ -1,9 +1,10 @@
-Reader walkthrough: fixed-origin FFT MSD
-=======================================
+Reader walkthrough: stop at half?
+=================================
 
 Purpose and prerequisites
 -------------------------
-Learn to distinguish lag time from simulation time, explain which origins enter
+Learn to distinguish lag time from simulation time, see how noise grows with lag
+even when the averaged curve looks smooth, explain which origins enter
 an MSD, inspect a supplied fitting window, and report an apparent D or an
 inconclusive outcome with its provenance. Know basic Python arrays, periodic
 boundaries and molecular trajectories. Allow roughly 30–60 minutes for the
@@ -30,33 +31,32 @@ supported method first. The package supports a wider dependency range, but the
 worked numerical results were tested with the pinned file. Do not substitute
 an old globally installed CLI for the active environment's command.
 
-2. Reproduce the saved molecular examples
------------------------------------------
+2. Reproduce the saved molecular example
+----------------------------------------
 This route needs neither raw trajectories, GROMACS, Slurm nor a GPU. The release
-contains these CSVs:
+contains this CSV:
 
 * examples/tip3p_1ns/sampling_results/msd_comparison.csv
-* examples/cellulose_water_10wt/sampling_results/msd_comparison.csv
 
 ::
 
     python preprint/run_tutorial.py --output reader-results
     python tools/check_tutorial_results.py reader-results
 
-Expected console: bulk_water: 8 of 8 windows pass; cellulose_water: 0 of 8 pass.
+Expected console: bulk_water: 8 of 8 windows pass.
 There are four supplied windows for each of two origin conventions, not eight
 independent trajectories. Outputs:
 
 * tutorial_diagnostics.pdf/.png: MSDs, slope diagnostics and origin counts.
 * tutorial_fits.csv: each interval, D, slope, intercept, R², RMSE and screen reason.
 * tutorial_summary.json: the same decisions plus source and implementation hashes.
-* tutorial_table.tex: the eight fixed-origin rows used in the manuscript.
+* tutorial_table.tex: the four fixed-origin rows used in the manuscript.
 
 Inspect the bulk-water fixed-origin 20–100 ps row: apparent D approximately
 4.6155e-5 cm²/s, global exponent approximately 0.9928, R² approximately 0.999983.
 The first retained lag can lie slightly beyond 20 ps because of timestamp
-precision. The cellulose counterpart withholds D; JSON uses null, CSV a blank.
-No smoothing is applied. A withheld coefficient is a usable result.
+precision. No smoothing is applied. When a window fails the screen, D is withheld
+(null in JSON, blank in CSV); a withheld coefficient is a usable result.
 
 3. Explain the sampling before fitting
 --------------------------------------
@@ -67,18 +67,43 @@ not change any retained displacement observation. Fixed counts do not imply
 independent observations or a precision improvement. The script's direct
 checks, rather than equality of unlike estimators, validate the FFT calculation.
 
-4. Optional: process the actual trajectories
---------------------------------------------
+4. See what happens beyond half
+-------------------------------
+The average over all 520 waters looks smooth past half the record. Redraw the
+saved comparison between ten random groups of 52 waters (no trajectory needed)::
+
+    python examples/tip3p_1ns/beyond_half.py \
+      --from-saved examples/tip3p_1ns/beyond_half_results \
+      --output reader-results-beyond-half
+
+Expected median scatter between groups: 1.3% at 20 ps, 3.0% at 100 ps, 8.1% at
+500 ps (half) and 11.3% at 900 ps. The median standard deviation of apparent D,
+in 1e-5 cm²/s, is 0.17 for 20–100 ps, 0.46 for 100–500 ps and 0.88 for 500–900 ps.
+The growth is gradual: half is a convention, not the point where noise begins.
+
+One random division can be unusually quiet or noisy, so the medians use 1000
+divisions and the figure draws the one closest to the median. Outputs:
+
+* beyond_half.pdf/.png: group curves, scatter against lag, and D for each group.
+* group_msd.csv: the ten drawn curves and the 520-water average, every 1 ps.
+* regrouping_spread.csv: median and 5–95% scatter over 1000 random divisions.
+* summary.json: reported values, checks, seed, versions and input hashes.
+
+Groups share one trajectory. They are not replicas, and their scatter is not an
+uncertainty for D. With the trajectory restored (next step), omit --from-saved
+to recalculate the curves.
+
+5. Optional: process the actual trajectory
+------------------------------------------
 The separate local data bundle restores these paths under the repository root:
 
 * examples/tip3p_1ns/topology.pdb and trajectory.dcd
-* examples/cellulose_water_10wt/output/production_nvt_300K.tpr and .xtc
 
-The two trajectories total roughly 403 MiB before compression. Have at least
-2 GiB RAM and 2 GiB free working storage for these example analyses; this is
+The trajectory is roughly 180 MiB before compression. Have at least
+2 GiB RAM and 2 GiB free working storage for this example analysis; this is
 planning guidance, not a measured upper bound for arbitrary systems. The CLI's
-double-precision water-only buffer is about 125 MB for bulk water and 62 MB for
-cellulose water; FFT temporaries and full-frame readers add memory.
+double-precision water-only buffer is about 125 MB;
+FFT temporaries and full-frame readers add memory.
 
 First compute without fitting:
 ::
@@ -101,24 +126,23 @@ slope screen is applied globally and in three overlapping half-windows.
 A linear curve with a sizable intercept can fail proportional log-log scaling
 even when a free-intercept fit recovers its slope.
 
-Repeat for cellulose water:
+Now request a fit that is withheld, using very short lags and a stricter tolerance:
 ::
 
-    msd-blocks examples/cellulose_water_10wt/output/production_nvt_300K.tpr \
-      examples/cellulose_water_10wt/output/production_nvt_300K.xtc \
-      --selection 'resname SOL and name OW' --block-ps 1000 \
-      --max-lag-ps 500 --fit-ps 20 100 --output reader-cellulose-fit
+    msd-blocks examples/tip3p_1ns/topology.pdb \
+      examples/tip3p_1ns/trajectory.dcd --selection 'name O' \
+      --block-ps 1000 --max-lag-ps 500 --fit-ps 0.5 5 \
+      --diffusive-slope-tolerance 0.05 --output reader-withheld-fit
 
 This deliberately exits nonzero after saving results. Confirm that MSD exists,
-D and the overall mean are null, and rejection reasons are recorded. The CLI
-uses 10,000 frames and discards one endpoint in this dataset. The sampling
-comparison uses all 10,001. Their slight estimator difference is expected.
-This preparation does not establish equilibrium transport in cellulose.
+D and the overall mean are null, and the rejection reason is recorded, although
+R² is approximately 0.99996. With the default tolerance of 0.1 the same window
+passes, so always report the tolerance used.
 
 For all-origin validation/comparison, run the commands in the manuscript with
 fresh output directories. The scripts share sequentially unwrapped coordinates.
 
-5. Only then try automatic selection
+6. Only then try automatic selection
 ------------------------------------
 ::
 
@@ -126,8 +150,8 @@ fresh output directories. The scripts share sequentially unwrapped coordinates.
       --output automatic-reader.json
 
 This saved-curve command reports bulk water at approximately 20.1–500 ps with
-apparent D approximately 4.524e-5 cm²/s, and cellulose water as inconclusive.
-It saves both decisions and exits normally. The trajectory CLI instead returns
+apparent D approximately 4.524e-5 cm²/s.
+It saves the decision and exits normally, even if no window qualifies. The trajectory CLI instead returns
 nonzero after a rejected fit. For that CLI replace '--fit-ps 20 100' in the bulk
 command with '--auto-fit --auto-min-start-ps 20' and use a fresh output path.
 
@@ -167,8 +191,10 @@ Self-check and answers
 3. What distinguishes withheld D from bad output? Saved curves and diagnostic
    reasons remain available; the fit status explains the scientific abstention.
 4. Is a high R² or small boundary sensitivity a confidence interval? Neither is.
-5. Can this cellulose curve identify confinement or subdiffusion? Not by itself;
+5. Can a slope below one identify confinement or subdiffusion? Not by itself;
    assess structural/thermodynamic stationarity, longer records and replication.
+6. Why does the 520-water curve not look noisy? Averaging cancels part of the
+   scatter, and errors at neighbouring lags move together, so it stays smooth.
 
 Reader completion record
 -------------------------

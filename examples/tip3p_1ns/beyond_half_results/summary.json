@@ -1,0 +1,191 @@
+{
+  "scope": "Scatter between random groups of waters in one trajectory. Not replicas; not an uncertainty of D.",
+  "groups": 10,
+  "saved_lag_spacing_ps": 1.0,
+  "spread_by_lag": [
+    {
+      "lag_ps": 20,
+      "origins_per_oxygen": 9800,
+      "median_spread_percent": 1.279076,
+      "p5_spread_percent": 0.788208,
+      "p95_spread_percent": 1.842766,
+      "drawn_grouping_spread_percent": 1.4250578999095886
+    },
+    {
+      "lag_ps": 100,
+      "origins_per_oxygen": 9000,
+      "median_spread_percent": 2.991594,
+      "p5_spread_percent": 1.947189,
+      "p95_spread_percent": 4.290793,
+      "drawn_grouping_spread_percent": 2.8452918764521926
+    },
+    {
+      "lag_ps": 250,
+      "origins_per_oxygen": 7500,
+      "median_spread_percent": 5.077149,
+      "p5_spread_percent": 3.33529,
+      "p95_spread_percent": 7.25676,
+      "drawn_grouping_spread_percent": 4.991946847122684
+    },
+    {
+      "lag_ps": 500,
+      "origins_per_oxygen": 5000,
+      "median_spread_percent": 8.132844,
+      "p5_spread_percent": 5.019954,
+      "p95_spread_percent": 11.386148,
+      "drawn_grouping_spread_percent": 7.771729915119384
+    },
+    {
+      "lag_ps": 700,
+      "origins_per_oxygen": 3000,
+      "median_spread_percent": 9.79903,
+      "p5_spread_percent": 6.182029,
+      "p95_spread_percent": 13.683634,
+      "drawn_grouping_spread_percent": 9.630908553342277
+    },
+    {
+      "lag_ps": 900,
+      "origins_per_oxygen": 1000,
+      "median_spread_percent": 11.288545,
+      "p5_spread_percent": 7.356563,
+      "p95_spread_percent": 15.571556,
+      "drawn_grouping_spread_percent": 10.022869042223071
+    }
+  ],
+  "fits_by_window": [
+    {
+      "window_ps": [
+        20,
+        100
+      ],
+      "group_D_1e-5_cm2_per_s": [
+        4.686084337171186,
+        4.6900289863322575,
+        4.626893575801918,
+        4.6352329802168,
+        4.699669497209415,
+        4.915951132634733,
+        4.414499418780846,
+        4.35966578048767,
+        4.45844781051649,
+        4.639879340722635
+      ],
+      "mean": 4.612635285987396,
+      "sd": 0.16310915501017356,
+      "min": 4.35966578048767,
+      "max": 4.915951132634733
+    },
+    {
+      "window_ps": [
+        100,
+        500
+      ],
+      "group_D_1e-5_cm2_per_s": [
+        5.0134305655607445,
+        4.260615383253383,
+        4.468332274223584,
+        5.035242722316652,
+        4.260379183110034,
+        5.038584420634468,
+        3.9428304922058888,
+        4.940249013561969,
+        3.827172284329967,
+        4.536769033133166
+      ],
+      "mean": 4.532360537232986,
+      "sd": 0.45991895161623236,
+      "min": 3.827172284329967,
+      "max": 5.038584420634468
+    },
+    {
+      "window_ps": [
+        500,
+        900
+      ],
+      "group_D_1e-5_cm2_per_s": [
+        5.780551434356146,
+        4.954466470546515,
+        5.838045480664179,
+        4.420036241386239,
+        4.342125464150174,
+        5.773486453154258,
+        3.0665629500188514,
+        4.2313751532537935,
+        5.038632569067717,
+        4.7312403763458875
+      ],
+      "mean": 4.817652259294375,
+      "sd": 0.8661070268512634,
+      "min": 3.0665629500188514,
+      "max": 5.838045480664179
+    }
+  ],
+  "trajectory_analysis": {
+    "selection": "name O",
+    "particles": 520,
+    "frames": 10000,
+    "dt_ps": 0.09999999629143953,
+    "estimator": "all available origins at each lag; per-particle FFT",
+    "direct_checks": [
+      {
+        "lag_frames": 1,
+        "largest_absolute_difference_angstrom2": 4.993816471454693e-11
+      },
+      {
+        "lag_frames": 100,
+        "largest_absolute_difference_angstrom2": 5.360334398574196e-11
+      },
+      {
+        "lag_frames": 1000,
+        "largest_absolute_difference_angstrom2": 4.780531526193954e-11
+      },
+      {
+        "lag_frames": 5000,
+        "largest_absolute_difference_angstrom2": 5.3660187404602766e-11
+      },
+      {
+        "lag_frames": 7000,
+        "largest_absolute_difference_angstrom2": 7.003109203651547e-11
+      },
+      {
+        "lag_frames": 9000,
+        "largest_absolute_difference_angstrom2": 1.1641532182693481e-10
+      }
+    ],
+    "matches_saved_mdanalysis_curve": true,
+    "regroupings": 1000,
+    "regrouping_seed": 0,
+    "drawn_grouping": 370,
+    "drawn_grouping_rule": "closest to the median spread over the table lags and fit windows",
+    "regrouped_D_spread_1e-5_cm2_per_s": {
+      "20-100": {
+        "p5": 0.10837423771730006,
+        "median": 0.16940617539384265,
+        "p95": 0.24078807749732647
+      },
+      "100-500": {
+        "p5": 0.2841464306165385,
+        "median": 0.4588475486220195,
+        "p95": 0.6473728813336813
+      },
+      "500-900": {
+        "p5": 0.5822315740866426,
+        "median": 0.8790543613968895,
+        "p95": 1.2542444225644118
+      }
+    },
+    "mdanalysis_version": "2.11.0",
+    "input_sha256": {
+      "topology.pdb": "b1864da8ddad80b313553b4f84a4a55617fa9a83225130c835615fe023f1187c",
+      "trajectory.dcd": "b2d50e76e6238e43534d97a894cf91ae094e5bf290a57900f876a5043d2c4322"
+    },
+    "reference_curve_sha256": "4e8ec8cbe7f916759fdec424edf45ef3c4df70f52b403221c0459b7e0cf47ada",
+    "curve_sha256": {
+      "group_msd.csv": "71399a051122f0bac1ccf94ac3c4449f0945ac2db2c58fc904d7546251f18b05",
+      "regrouping_spread.csv": "b0c81db99118bfda491b0549e7d6406994c69f5481a28f3057ee488b20c95592"
+    }
+  },
+  "script_sha256": "f61274c0887e0b8e4a827e76bc4ff7aa75c097e5a4e7154a4af1f5b3ac391855",
+  "python_version": "3.12.16",
+  "numpy_version": "2.5.5"
+}

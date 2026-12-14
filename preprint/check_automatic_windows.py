@@ -23,7 +23,7 @@ def main():
                             'python': platform.python_version(), 'numpy': np.__version__,
                             'mdanalysis': mda.__version__, 'min_start_ps': args.min_start_ps},
               'examples': {}}
-    for name in ('tip3p_1ns', 'cellulose_water_10wt'):
+    for name in ('tip3p_1ns',):
         source = ROOT/'examples'/name/'sampling_results/msd_comparison.csv'
         with source.open() as stream:
             rows = [row for row in csv.DictReader(stream) if row['fixed_half_msd_angstrom2']]

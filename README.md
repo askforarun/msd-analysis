@@ -1,9 +1,15 @@
-# FFT-accelerated MSD tutorial
+# Stop at Half? Choosing lag times and fit windows in MSD analysis
+
+How much of a mean-squared displacement curve can you trust? This MDAnalysis
+tutorial shows, with real water trajectories, how noise grows with lag even when
+the averaged curve looks smooth, and how to choose and report a fit window.
+
+![Ten random groups of 52 waters fan out with increasing lag while the 520-water average stays smooth; the scatter grows steadily, with no jump at half the record](examples/tip3p_1ns/beyond_half_results/beyond_half.png)
 
 Start with [the reader walkthrough](docs/TUTORIAL.rst): install the pinned Python
 3.12 environment, reproduce the saved molecular curves, inspect a manual fit,
 then try automatic selection. Saved-curve exercises do not need trajectories.
-The [PDF tutorial](preprint/main.pdf) explains the estimators and both examples.
+The [PDF tutorial](preprint/main.pdf) explains the estimators and the worked example.
 
 ```bash
 git clone https://github.com/askforarun/msd-analysis.git
@@ -15,11 +21,12 @@ python -m pip install --no-deps -e .
 python tools/check_environment.py
 python preprint/run_tutorial.py --output reader-results
 python tools/check_tutorial_results.py reader-results
+python examples/tip3p_1ns/beyond_half.py \
+  --from-saved examples/tip3p_1ns/beyond_half_results --output reader-results-beyond-half
 ```
 
-Expected: eight bulk-water assessments pass and eight cellulose-water assessments
-withhold D. These are repeated windows/estimators on two single trajectories,
-not sixteen independent simulations. Begin with the supplied 20–100 ps fit; the
+Expected: all eight bulk-water assessments pass. These are repeated
+windows/estimators on one trajectory, not eight independent simulations. Begin with the supplied 20–100 ps fit; the
 automatic selector uses different minimum-span requirements.
 
 Version **0.1.0rc1** is a tutorial release candidate. Original code is MIT licensed.
@@ -129,25 +136,34 @@ python examples/tip3p_1ns/plot_msd.py tip3p-msd/msd.csv examples/tip3p_1ns/msd_l
 ```
 
 
-## Cellulose with 10 wt% water
+### What happens beyond half?
 
-The new [cellulose–water reference](examples/cellulose_water_10wt/README.md)
-contains 32 DP8 cellulose chains and 260 waters (10.015 wt% water). Its workflow
-uses the 21-step equilibration protocol, 300 K relaxation, and a separate 1 ns NVT
-production trajectory saved every 0.1 ps. See its README and provenance for
-validation, resource estimates, scheduler jobs and the subsequent MSD comparison.
+The 520-water average looks smooth past half the record. Dividing the waters at
+random into ten groups of 52 shows the scatter it hides (median of 1000 divisions):
+
+| Lag (ps) | Origins per oxygen | Scatter between groups |
+|---|---|---|
+| 20 | 9,800 | 1.3% |
+| 100 | 9,000 | 3.0% |
+| 500 (half) | 5,000 | 8.1% |
+| 900 | 1,000 | 11.3% |
+
+Noise grows on both sides of half, so half is a practical stopping point rather
+than a physical boundary. The groups share one trajectory: their scatter is a
+teaching diagnostic, not an uncertainty for D. See the
+[example notes](examples/tip3p_1ns/README.md#what-happens-beyond-half).
 
 
 ## MSD analysis tutorial
 
-The [tutorial manuscript](preprint/main.tex) teaches the same sequence for bulk
-water and cellulose–water: calculate MSD, inspect origin counts, assess global
+The [tutorial manuscript](preprint/main.tex) teaches one sequence for bulk
+water: calculate MSD, inspect origin counts, assess global
 and local log–log slopes, and report or withhold D. It includes commands,
-measured examples and interpretation exercises. MDAnalysis provides the MSD
+a measured example and interpretation exercises. MDAnalysis provides the MSD
 estimator; the accompanying workflow makes sampling and regime checks explicit.
 
-Reproduce the tutorial figure, table and 16 fit assessments from the saved
-molecular-example curves:
+Reproduce the tutorial figure, table and eight fit assessments from the saved
+bulk-water curves:
 
 ```bash
 python preprint/run_tutorial.py --output preprint/tutorial_results_new
@@ -155,9 +171,9 @@ python preprint/run_tutorial.py --output preprint/tutorial_results_new
 
 Use a fresh output directory. The current
 [comparison figure](preprint/tutorial_results/tutorial_diagnostics.png) shows
-eight passing bulk-water windows and eight rejected cellulose–water windows
-under the configured criterion. This reanalysis needs the saved CSVs, not the
-large input trajectories.
+eight passing assessments under the configured criterion. The manuscript also
+requests a 0.5–5 ps fit with a stricter tolerance, which withholds D. This reanalysis needs the saved CSV, not the
+large input trajectory.
 
 ### Automatic fitting and provenance
 

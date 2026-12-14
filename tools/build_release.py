@@ -20,28 +20,22 @@ def identity(path):
 
 
 def source_paths():
-    files = ['msd_blocks.py', 'test_msd_blocks.py', 'pyproject.toml', 'README.md', 'LICENSE',
+    files = ['msd_blocks.py', 'test_msd_blocks.py', 'test_beyond_half.py', 'pyproject.toml', 'README.md', 'LICENSE',
              '.gitignore', 'requirements-tutorial.txt', 'requirements-test.txt',
              'environment-observed.txt', 'docs/TUTORIAL.rst', 'release/RELEASE_NOTES.txt',
              'release/validation.json', 'preprint/main.tex', 'preprint/main.pdf',
              'preprint/run_tutorial.py', 'preprint/check_automatic_windows.py',
              'examples/tip3p_1ns/README.md', 'examples/tip3p_1ns/compare_sampling.py',
-             'examples/tip3p_1ns/plot_msd.py', 'examples/tip3p_1ns/msd_loglog.png',
-             'examples/cellulose_water_10wt/README.md']
+             'examples/tip3p_1ns/beyond_half.py', 'examples/tip3p_1ns/plot_msd.py', 'examples/tip3p_1ns/msd_loglog.png']
     for folder, pattern in [('tools', '*.py'), ('preprint/tutorial_results', '*'),
                             ('examples/tip3p_1ns/sampling_results', '*'),
-                            ('examples/cellulose_water_10wt/sampling_results', '*')]:
+                            ('examples/tip3p_1ns/beyond_half_results', '*')]:
         files += [p.relative_to(ROOT).as_posix() for p in sorted((ROOT/folder).glob(pattern)) if p.is_file()]
     return sorted(set(files))
 
 
 def data_paths():
-    return ['examples/tip3p_1ns/topology.pdb', 'examples/tip3p_1ns/trajectory.dcd',
-            'examples/cellulose_water_10wt/output/production_nvt_300K.tpr',
-            'examples/cellulose_water_10wt/output/production_nvt_300K.xtc',
-            'examples/cellulose_water_10wt/output/production_nvt_300K.gro',
-            'examples/cellulose_water_10wt/output/production_nvt_300K.mdout.mdp',
-            'examples/cellulose_water_10wt/protocol_provenance.json']
+    return ['examples/tip3p_1ns/topology.pdb', 'examples/tip3p_1ns/trajectory.dcd']
 
 
 def bundle(destination, names):

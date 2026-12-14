@@ -29,7 +29,9 @@ only the figures, pass `--plot-only` with the existing output directory.
 
 The saved [comparison](sampling_results/sampling_comparison.png) shows almost
 overlapping curves: the maximum absolute relative difference over 0–500 ps is
-0.7915%, near 290 ps. There is no pronounced noisy tail in this bulk-water record.
+0.7915%, near 290 ps. The 520-water average shows no visibly noisy tail, but that
+smoothness does not mean the long lags are precise: see
+[What happens beyond half?](#what-happens-beyond-half)
 No smoothing or diffusion fitting was applied. The [log–log view](sampling_results/sampling_loglog.png)
 and [summary](sampling_results/summary.json) give additional context.
 
@@ -39,3 +41,26 @@ and direct-displacement checks at representative lags. The all-origin/full and
 all-origin/half curves coincide by construction in the shared range; the fixed
 and all-origin curves coincide at the common 500 ps endpoint. This is a descriptive
 single-record comparison, not a measurement of noise reduction or accuracy.
+
+## What happens beyond half?
+
+`beyond_half.py` divides the 520 waters at random into ten groups of 52 and draws
+one all-origin MSD curve for each group:
+
+```bash
+# With the trajectory:
+python examples/tip3p_1ns/beyond_half.py --output beyond-half-new
+# From the saved curves only:
+python examples/tip3p_1ns/beyond_half.py \
+  --from-saved examples/tip3p_1ns/beyond_half_results --output beyond-half-redrawn
+```
+
+The [figure](beyond_half_results/beyond_half.png) shows the groups moving apart
+smoothly as the lag increases. The median scatter over 1000 random divisions is
+1.3% at 20 ps, 8.1% at 500 ps and 11.3% at 900 ps. The script draws the division
+closest to the median, because a single random division can mislead.
+
+Every particle is checked against direct displacement sums at six lags on both
+sides of half, and the 520-water average is checked against the saved MDAnalysis
+curve. Groups share one trajectory: they are not independent replicas, and their
+scatter is not an uncertainty for D.

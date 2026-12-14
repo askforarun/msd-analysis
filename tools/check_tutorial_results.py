@@ -22,7 +22,7 @@ def main():
         if digest(ROOT/filename) != summary[key]:
             errors.append(f'implementation hash: {filename}')
     fits = summary['fits']
-    for dataset, expected in [('bulk_water', 8), ('cellulose_water', 0)]:
+    for dataset, expected in [('bulk_water', 8)]:
         rows = [r for r in fits if r['dataset'] == dataset]
         accepted = sum(r['D_cm2_per_s'] is not None for r in rows)
         print(f'{dataset}: {accepted}/{len(rows)} pass; expected {expected}/8')

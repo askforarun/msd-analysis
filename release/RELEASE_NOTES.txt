@@ -10,7 +10,9 @@ Included teaching workflow
 - Descriptive supplied-window and automatic screening, candidate audit trail,
   apparent coefficients, boundary sensitivity and explicit abstention.
 - Common-window replica screening and conditional bootstrap reporting.
-- Bulk-water and cellulose-water saved-curve examples; no synthetic benchmark
+- Comparison between random groups of waters showing how MSD noise grows with lag,
+  on both sides of half the record; saved curves redraw it without the trajectory.
+- Bulk-water saved-curve example; no synthetic benchmark
   is part of this tutorial release.
 
 Licensing
@@ -23,12 +25,10 @@ this local data bundle is a concrete review artifact, not a public license grant
 Reproduction scope
 The software/tutorial bundle includes saved CSVs and figures. The separate
 trajectory bundle restores matching topology and production-coordinate paths.
-These reproduce analysis from existing production trajectories; they are not a
+These reproduce analysis from an existing production trajectory; they are not a
 complete independent reproduction of system construction and simulation.
-The local cellulose setup retains additional force fields, equilibration outputs
-and provenance, which require separate preparation and rights review for deposit.
 Bulk-water original simulation inputs also need collection from their source.
-No equilibrium cellulose diffusivity or validated uncertainty coverage is claimed.
+No validated uncertainty coverage is claimed.
 
 Remaining before public release/submission
 - Confirm maintenance arrangements; affiliation/contact are recorded in the manuscript.

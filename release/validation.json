@@ -1,39 +1,34 @@
 {
   "release": "0.1.0rc1",
-  "environment": "fresh Python 3.12.16 venv; pinned requirements installed successfully",
+  "environment": "fresh Python 3.12.12 venv; pinned requirements-test.txt installed successfully (14 December 2026)",
   "environment_check": "strict pass",
-  "editable_install": "pass",
-  "cli_help": "pass",
+  "editable_install": "passed 4 December 2026; not repeated",
+  "cli_help": "passed 4 December 2026; not repeated",
   "tests": {
-    "passed": 43,
+    "passed": 45,
     "failed": 0,
-    "note": "39 core tests plus 4 separate legacy benchmark tests; no benchmark in tutorial release"
+    "note": "40 core tests plus 5 beyond-half tests"
   },
   "saved_curves": {
     "bulk_passed": 8,
-    "cellulose_passed": 0,
     "checks": "expected outcomes, input hashes, implementation hashes and output files pass"
   },
   "trajectory_cli": {
     "bulk_exit": 0,
     "bulk_D_cm2_per_s": 4.615528652532868e-05,
-    "cellulose_exit": 1,
-    "cellulose_D_cm2_per_s": null,
-    "cellulose_outputs_preserved": true
+    "withheld_0p5_5ps_tolerance_0p05_exit": 1,
+    "withheld_D_cm2_per_s": null,
+    "withheld_outputs_preserved": true
   },
   "automatic_saved_curves": {
     "tip3p_1ns": {
       "status": "candidate_identified",
       "D_cm2_per_s": 4.5239846607072416e-05
-    },
-    "cellulose_water_10wt": {
-      "status": "inconclusive",
-      "D_cm2_per_s": null
     }
   },
   "human_reader_trial": "not yet performed",
   "public_deposit": "not yet performed",
-  "affiliation": "Institute of Mechanical, Process and Energy Engineering, School of Energy, Geoscience, Infrastructure and Society, Heriot-Watt University, Edinburgh EH14 4AS, United Kingdom",
+  "affiliation": "Institute for Sustainable Building Design, School of Energy, Geoscience, Infrastructure and Society, Heriot-Watt University, Edinburgh EH14 4AS, United Kingdom",
   "data_redistribution_terms": "not assigned",
   "contact": "a.sridhar@hw.ac.uk"
 }
