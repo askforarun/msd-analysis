@@ -23,3 +23,6 @@ examples/cellulose_water_10wt/solvate.log
 /msd-fit.json
 /automatic-reader.json
 /water-case-figure/
+
+# Optional local Sumatra records and source snapshots.
+/sumatra-tracking/

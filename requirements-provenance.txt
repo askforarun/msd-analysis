@@ -1,0 +1,2 @@
+# Optional execution tracking; not required by the MSD or fitting scripts.
+Sumatra[git]==0.8.1

@@ -84,3 +84,14 @@ See [settings and outputs](docs/REFERENCE.md). Original code is MIT licensed; th
 python -m pip install -r requirements-test.txt
 python -m pytest test_msd_blocks.py test_full_record.py test_origin_sets.py test_half_lag.py test_msd_memory.py test_python_workflow.py
 ```
+
+## Optional execution tracking
+
+[Sumatra tracking](docs/PROVENANCE.md) records a saved-curve fitting run with its Git revision, tracked changes, settings, input/output checksums, console output and source snapshots. The ordinary scripts remain independent of Sumatra. After creating an MSD CSV and editing `fit_msd.py`, install the optional dependency and run:
+
+```bash
+python -m pip install -r requirements-provenance.txt
+python track_fit_sumatra.py
+```
+
+Read `sumatra-tracking/records.json` alongside the fit JSON. A `withheld_D` record preserves the scientific rejection; an input or execution error is labeled `failed`. The optional integration tests are `python -m pytest test_sumatra_tracking.py`.

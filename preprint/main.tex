@@ -16,15 +16,19 @@ Heriot-Watt University, Edinburgh EH14 4AS, United Kingdom\\
 \begin{document}
 \maketitle
 \begin{abstract}
-Reporting a mean-squared displacement (MSD) and its fitting interval does not fully specify the calculation: the time-origin rule determines which displacements enter each average. Making this choice explicit is necessary to reproduce and compare finite-trajectory results. This tutorial starts from the MSD definition, explains all-available and fixed time origins at short and long lags, and proves that the two averages coincide at their shared maximum lag. Examples below, at and above half the recorded span make the origin counts explicit. We then describe a configurable log--log slope screen, automatic fitting-window selection and withholding a diffusion coefficient when no interval qualifies. Raw MSD values, fitting decisions and provenance are exported for independent inspection and plotting. The accompanying code uses every saved trajectory frame without resampling.
+Reporting a mean-squared displacement (MSD) and its fitting interval does not fully specify the calculation: the time-origin rule determines which displacements enter each average. Making this choice explicit is necessary to reproduce and compare finite-trajectory results. This tutorial starts from the MSD definition, explains all-available and fixed time origins at short and long lags, and proves that the two averages coincide at their shared maximum lag. Examples below, at and above half the recorded span make the origin counts explicit. The tutorial then describes a configurable log--log slope screen, automatic fitting-window selection and withholding a diffusion coefficient when no interval qualifies. Raw MSD values, fitting decisions and provenance are exported for independent inspection and plotting. The accompanying code uses every saved trajectory frame without resampling.
 \end{abstract}
 
 \section{Introduction: displacement and MSD}
-Reproducing an MSD requires its origin rule, maximum lag, sampling interval, selection, coordinate treatment and fitting criterion. Fixed and all-available origins can average different displacements from the same coordinates; recording those choices and raw values makes the calculation traceable.
+A reproducible diffusion analysis requires more than a trajectory and a reported coefficient. Particle selection, coordinate treatment, sampling interval, time-origin rule, maximum lag and fitting interval determine which displacement observations are averaged and fitted. Maginn et al. recommend reporting analysis choices and fitting-window sensitivity \cite{Maginn2019}. Morgan and McCluskey show that uncertainty also depends on the regression estimator, fitting window and time averaging \cite{MorganMcCluskey2026}. Automatic capture of computational context and data provenance is established practice, exemplified by Sumatra and AiiDA \cite{Davison2012,Huber2020}. Explicit analysis records are essential for reproducing results and comparing implementations.
 
-This tutorial assumes familiarity with molecular trajectories, periodic boundaries and basic Python. Its goal is to explain which observations enter an MSD average, then how to fit and report an apparent diffusion coefficient. It follows established transport-property guidance \cite{Maginn2019}; neither origin convention nor slope screening is a new physical method.
+The underlying methods have substantial precedent. Tang et al. explicitly contrast decreasing time-origin counts with using a constant count across lag times \cite{Tang2004}; Bengtson et al. use a fixed count equal to half their analysis-block length \cite{Bengtson2014}. PyLAT implements a common origin set and automatic slope screening \cite{PyLAT2019,PyLATsource}, while pymatgen provides constant-count and maximum-observation modes and serializes its origin-averaging and sampling settings \cite{PymatgenDiffusion}. FFT evaluation of MSD is established through nMOLDYN and tidynamics \cite{Kneller1995,DeBuyl2018}; it accelerates an average without changing its definition.
 
-Consider $A$ selected particles at $N$ equally spaced saved frames, numbered $0,\ldots,N-1$, with interval $\Delta t$. A time origin $t$ is a starting frame. The lag $\tau=k\Delta t$ is the separation between that start and its endpoint, not the simulation's absolute time. For unwrapped coordinates, define the squared displacement
+Fitting-range selection also has established approaches, including MD2D's examination of time intervals \cite{LiNi2023}, binary-time sampling and automated fitting-domain selection \cite{Moustafa2024}, and PEMD's moving-window slope selection \cite{Tan2026}. Amin et al. select a longest contiguous near-unit-slope interval, with a fallback fit when none qualifies \cite{Amin2026}. These procedures use different criteria and are not interchangeable. Correlated MSD observations also limit ordinary regression error estimates, as discussed by Pranami and Lamm, Bullerjahn et al., and McCluskey et al. \cite{Pranami2015,Bullerjahn2020,McCluskey2025}.
+
+The purpose of this tutorial is to make reproducibility a practical part of MSD analysis. It brings the averaging choices and fitting decisions into an inspectable Python workflow. It explains fixed and all-available origins, gives origin counts and their equality at any shared maximum lag, and describes a halved-lag fitting screen that withholds a coefficient when no interval passes. The workflow saves raw MSD values, input and sampling metadata, origin and lag settings, requested and selected fit ranges, tolerance, software details and rejection reasons. These records support independent plotting and checking of both accepted and withheld results. The teaching contribution is an explicit, repeatable record of how each result was obtained. The origin conventions, FFT evaluation and provenance recording are established practices; a passing slope screen does not certify diffusion or quantify its uncertainty. Familiarity with molecular trajectories, periodic boundaries and basic Python is assumed.
+
+The analysis uses $A$ selected particles at $N$ equally spaced saved frames, numbered $0,\ldots,N-1$, with interval $\Delta t$. A time origin $t$ is a starting frame. The lag $\tau=k\Delta t$ is the separation between that start and its endpoint, not the simulation's absolute time. For unwrapped coordinates, the squared displacement is
 \begin{equation}
  q_a(t,k)=\sum_{\alpha\in\mathcal S}
  [r_{a\alpha}(t+k)-r_{a\alpha}(t)]^2,
@@ -32,7 +36,7 @@ Consider $A$ selected particles at $N$ equally spaced saved frames, numbered $0,
 \end{equation}
 where $\mathcal S$ contains the analyzed Cartesian directions. The MSD averages these squared displacements over particles and eligible origins. The origin rule determines which terms enter this average.
 
-Periodic jumps must be removed before computing displacements. The code reads frames sequentially and applies MDAnalysis NoJump \cite{MDAnalysis2011}; already-unwrapped input requires \texttt{UNWRAP=False}. Valid boxes and sufficiently frequent saved coordinates are needed. The examples use fixed-volume production trajectories; fluctuating-cell unwrapping requires separate care \cite{VonBulow2020}.
+Periodic jumps must be removed before computing displacements. The code reads frames sequentially and applies MDAnalysis NoJump \cite{MDAnalysis2011,MDAnalysisMSD}; already-unwrapped input requires \texttt{UNWRAP=False}. Valid boxes and sufficiently frequent saved coordinates are needed. The examples use fixed-volume production trajectories; fluctuating-cell unwrapping requires separate care \cite{VonBulow2020}.
 
 \section{Time-origin averaging}
 \subsection{All available origins: the count changes with lag}
@@ -44,10 +48,10 @@ At lag $k$, a start is valid only if $t+k\leq N-1$. Using every valid start give
 \end{equation}
 Thus the origin count is $N-k$ per particle: many starts at short lags, fewer at long lags. At the longest possible lag, $k=N-1$, each particle contributes one displacement. Overlapping displacements are correlated, so the number of starts is not a count of independent samples. Less averaging support can make long-lag estimates more variable; it does not guarantee a visibly noisy curve.
 
-MDAnalysis EinsteinMSD uses this convention, with direct or FFT evaluation. In version 2.11.0 it has no dedicated maximum-lag argument \cite{MDAnalysisMSD}. Retaining only lags $0$ to $L$ leaves the $N-k$ counts unchanged. GROMACS provides separate lag and origin-spacing controls \cite{GromacsMSD}.
+MDAnalysis EinsteinMSD uses this convention, with direct or FFT evaluation. In version 2.11.0 it has no dedicated maximum-lag argument \cite{MDAnalysisMSD}. Retaining only frame lags $k=0,\ldots,L$ (times $\tau=k\Delta t$) leaves the $N-k$ counts unchanged. GROMACS provides separate lag and origin-spacing controls \cite{GromacsMSD}.
 
 \subsection{Fixed origins: the same starts at every lag}
-First choose a maximum frame lag $L<N$. Only the first $K=N-L$ origins can reach that lag. Reuse those starts at every reported lag:
+Fixed-origin averaging requires a chosen maximum frame lag $L<N$. Only the first $K=N-L$ origins can reach that lag. Those starts are reused at every reported lag:
 \begin{equation}
  \widehat M_{\mathrm{fixed}}(k;L)=\frac{1}{A(N-L)}
  \sum_{a=1}^{A}\sum_{t=0}^{N-L-1}q_a(t,k),\qquad 0\leq k\leq L.
@@ -56,10 +60,13 @@ First choose a maximum frame lag $L<N$. Only the first $K=N-L$ origins can reach
 At short lags this omits valid starts that the all-origin average includes. At long lags it keeps the same origin count, but the displacements remain correlated and their variability can change. Equal counts do not imply equal uncertainty, better accuracy or a smoother MSD. Later frames still contribute as endpoints; fixed origins do not mean truncating the input trajectory.
 
 \subsection{Maximum lag relative to the recorded span}
-Let $T=(N-1)\Delta t$ be the time between the first and last saved frames, and let $\tau_{\max}=L\Delta t$ be the requested maximum lag. These are different quantities. Any $0<\tau_{\max}\leq T$ is supported by the record; half the span is one choice within this range. For $N=1001$ frames at $\Delta t=1$~ps, $T=1000$~ps.
-The table gives the number of time origins per particle at a reported lag of 20~ps and at the maximum lag. A reported lag is any lag from zero up to the maximum.
+The recorded span is $T=(N-1)\Delta t$, the time between the first and last saved frames; the requested maximum lag is $\tau_{\max}=L\Delta t$. These are different quantities. Any $0<\tau_{\max}\leq T$ is supported by the record; half the span is one choice within this range. For $N=1001$ frames at $\Delta t=1$~ps, $T=1000$~ps.
+Table~\ref{tab:origin-counts} gives the number of time origins per particle at a reported lag of 20~ps and at the maximum lag. A reported lag time is $\tau=k\Delta t$, for a saved-frame separation $k=0,\ldots,L$.
 
-\begin{center}
+\begin{table}[htbp]
+\centering
+\caption{Time origins per particle for $N=1001$ frames separated by $\Delta t=1$~ps. Each row uses a separate maximum lag. Counts are compared at $\tau=20$~ps ($k=20$) and at $\tau_{\max}=L\Delta t$ ($k=L$). Dashes indicate a request beyond the recorded span.}
+\label{tab:origin-counts}
 \begin{tabular}{lrrrrr}
 \toprule
  & & \multicolumn{2}{c}{At 20 ps} & \multicolumn{2}{c}{At $\tau_{\max}$} \\
@@ -73,10 +80,10 @@ $\tau_{\max}=T$ & 1000 & 1 & 981 & 1 & 1 \\
 $\tau_{\max}>T$ & 1100 & -- & -- & -- & -- \\
 \bottomrule
 \end{tabular}
-\end{center}
-Each row is a separate calculation with the stated maximum. Compare the 20~ps columns first: fixed mode uses fewer starts, and its count depends on the requested maximum, whereas all-origin mode uses 981 starts at 20~ps in every valid row. Fixed counts stay the same between 20~ps and the maximum; all-origin counts decrease until the two modes coincide at the maximum. At the full span both modes have one start at the final lag, but only fixed mode has one at every shorter lag too. A maximum beyond $T$ is rejected: the dashes mean the requested calculation is unavailable, not a zero MSD.
+\end{table}
+Each row is a separate calculation with the stated maximum. The 20~ps columns show the distinction: fixed mode uses fewer starts, and its count depends on the requested maximum, whereas all-origin mode uses 981 starts at 20~ps in every valid row. Fixed counts stay the same between 20~ps and the maximum; all-origin counts decrease until the two modes coincide at the maximum. At the full span both modes have one start at the final lag, but only fixed mode has one at every shorter lag too. A maximum beyond $T$ is rejected: the dashes mean the requested calculation is unavailable, not a zero MSD.
 
-For every valid maximum $L$, substitute $k=L$ into Eq.~\ref{eq:all}:
+For every valid maximum $L$, substitution of $k=L$ into Eq.~\ref{eq:all} gives
 \begin{equation}
  \widehat M_{\mathrm{all}}(L)
  =\frac{\sum_{a=1}^{A}\sum_{t=0}^{N-L-1}q_a(t,L)}{A(N-L)}
@@ -95,30 +102,32 @@ Half is the recommended default compromise between lag reach and averaging suppo
 Here the norms and dot product sum over the analyzed directions. Running (prefix) sums evaluate the first two terms over the eligible origins; a zero-padded FFT correlation evaluates the cross term at all lags together. Zero padding prevents wrap-around from the end of the record. In fixed mode, only the first $N-L$ frames enter as starts, while all $N$ frames remain available as endpoints; all-origin mode uses every start with an existing endpoint. The FFT changes computing cost, not the MSD definition, and no measured speed-up is claimed.
 
 \section{Running the Python code}
-From the repository root, create the worked Python 3.12 environment:
+The worked Python 3.12 environment is created from the repository root:
 \begin{verbatim}
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-tutorial.txt
 python tools/check_environment.py
 \end{verbatim}
-Edit the settings at the top of \texttt{analyze\_msd.py}. Its defaults use the included ethanol trajectory. Loading and selection use ordinary MDAnalysis Python:
+The settings are defined at the top of \texttt{analyze\_msd.py}. Its defaults use the included ethanol trajectory. Loading and selection use ordinary MDAnalysis Python:
 \begin{verbatim}
 u = mda.Universe(str(TOPOLOGY), str(TRAJECTORY))
 atoms = u.select_atoms(SELECTION)
 \end{verbatim}
-Change the filenames and selection for your system, and check the selected count. The code follows selected sites, not molecular centers of mass. Set \texttt{ORIGIN\_MODE} to \texttt{"fixed"} or \texttt{"all"}; \texttt{MAX\_LAG\_PS=None} recommends half the frames. An explicit lag in ps must match a whole saved-frame interval and cannot exceed $(N-1)\Delta t$. Run:
+The filenames and selection depend on the system; the selected count requires checking. The code follows selected sites, not molecular centers of mass. The \texttt{ORIGIN\_MODE} setting accepts \texttt{"fixed"} or \texttt{"all"}; \texttt{MAX\_LAG\_PS=None} recommends half the frames. An explicit lag in ps must match a whole saved-frame interval and cannot exceed $(N-1)\Delta t$. The analysis runs as follows:
 \begin{verbatim}
 python analyze_msd.py
 \end{verbatim}
-Every saved frame is read without resampling; unequal timestamps are rejected. Choose a fresh \texttt{OUTPUT\_DIR}. Coordinates use about 24 bytes per selected atom per frame, plus FFT workspace. The scripts estimate additional peak RAM before large allocations and refuse estimates exceeding 80\% of detected availability, respecting readable job/container limits. Optional \texttt{MEMORY\_LIMIT\_GIB} tightens the budget. Estimates are not guaranteed bounds; if availability is unknown, an explicit cap is needed to enforce a budget. Arrays remain in RAM rather than disk-backed scratch files.
+Every saved frame is read without resampling; unequal timestamps are rejected. The \texttt{OUTPUT\_DIR} must be a fresh directory. Coordinates use about 24 bytes per selected atom per frame, plus FFT workspace. The scripts estimate additional peak RAM before large allocations and refuse estimates exceeding 80\% of detected availability, respecting readable job/container limits. Optional \texttt{MEMORY\_LIMIT\_GIB} tightens the budget. Estimates are not guaranteed bounds; if availability is unknown, an explicit cap is needed to enforce a budget. Arrays remain in RAM rather than disk-backed scratch files.
 
 \section{Fitting the diffusion coefficient}
-For normal diffusion in $d$ analyzed directions, the long-time MSD slope is $2dD$. Fit a supplied interval by ordinary least squares with a free intercept,
+The scripts connect the numerical functions through a saved curve: \texttt{analyze\_msd.py} calls \texttt{origin\_msd()} in \texttt{msd\_blocks.py} and writes the MSD CSV. Separately, \texttt{fit\_msd.py} reads that CSV and calls either \texttt{checked\_diffusion\_fit()} for a supplied interval or \texttt{automatic\_diffusion\_fit()} for interval selection, both in \texttt{msd\_fitting.py}. Section~\ref{sec:case-study} illustrates direct use of the same functions.
+
+For normal diffusion in $d$ analyzed directions, the long-time MSD slope is $2dD$. The code fits a supplied interval by ordinary least squares with a free intercept,
 \begin{equation}
  M(\tau)=b+m\tau,\qquad D_{\mathrm{app}}=\frac{m}{2d}.
 \end{equation}
-A slope in \AA$^2$/ps gives $D$ in the same units; multiply by $10^{-4}$ for cm$^2$/s. The reported value is an apparent coefficient over the stated interval.
+A slope in \AA$^2$/ps gives $D$ in the same units; multiplication by $10^{-4}$ converts it to cm$^2$/s. The reported value is an apparent coefficient over the stated interval.
 
 \subsection{What the tolerance checks}
 Before reporting $D$, the code requires at least nine positive lag/MSD points and checks the fitted exponent in $\log M= c+\alpha\log\tau$. One \emph{global} slope uses the whole interval. Three \emph{local} slopes use overlapping half-window segments at its beginning, middle and end. All four must satisfy
@@ -126,21 +135,22 @@ Before reporting $D$, the code requires at least nine positive lag/MSD points an
  |\alpha-1|\leq\epsilon,
  \qquad \epsilon=0.1\ \text{by default}.
 \end{equation}
-Thus the default allowed range is 0.9--1.1. Change it with \texttt{SLOPE\_TOLERANCE}; this is a documented screening choice, not a universal physical threshold. A finite positive linear-MSD slope is also required. $R^2$ and residual RMSE describe the fit but do not decide acceptance. Correlated MSD points mean these ordinary regression diagnostics do not give diffusion uncertainty \cite{Bullerjahn2020,McCluskey2025}.
+Thus the default allowed range is 0.9--1.1. The \texttt{SLOPE\_TOLERANCE} setting controls this range; this is a documented screening choice, not a universal physical threshold. A finite positive linear-MSD slope is also required. $R^2$ and residual RMSE describe the fit but do not decide acceptance. Correlated MSD points mean these ordinary regression diagnostics do not give diffusion uncertainty \cite{Bullerjahn2020,McCluskey2025}.
 
-In the standalone \texttt{fit\_msd.py}, set \texttt{FIT\_METHOD="manual"} and \texttt{FIT\_RANGE\_PS=(20,100)}. If the screen fails, the fitter saves diagnostics and preserves the input MSD, withholds $D$ (null in the fit JSON), and exits nonzero. Failure is inconclusive about diffusion outside that interval. Passing is not proof of diffusion. A linear MSD with a sizable intercept can fail this log--log screen even when its linear slope is steady.
+In the standalone \texttt{fit\_msd.py}, \texttt{FIT\_METHOD="manual"} and \texttt{FIT\_RANGE\_PS=(20,100)} specify a manual fit. If the screen fails, the fitter saves diagnostics and preserves the input MSD, withholds $D$ (null in the fit JSON), and exits nonzero. Failure is inconclusive about diffusion outside that interval. Passing is not proof of diffusion. A linear MSD with a sizable intercept can fail this log--log screen even when its linear slope is steady.
 
 \subsection{Automatic interval selection}
-The segments are built down from the maximum lag, so changing it can change the selected interval and $D$; report the maximum lag with $D$. In fixed-origin mode, changing that maximum also changes the displacement observations averaged at shorter lags. The slope screen does not assess sampling support: even a one-origin curve can pass.
+The segments are built down from the maximum lag, so changing it can change the selected interval and $D$; the maximum lag therefore needs to accompany $D$. In fixed-origin mode, changing that maximum also changes the displacement observations averaged at shorter lags. The slope screen does not assess sampling support: even a one-origin curve can pass.
 
-Set \texttt{FIT\_METHOD="auto"} to select both interval bounds. Starting at the maximum lag, choose the saved lag closest to half its value, with the earlier lag on a tie, and repeat toward short lags. Stop before a nonpositive boundary or a segment containing fewer than five points, counting both ends. Adjacent segments share their boundary point. Fit log(MSD) against log(lag) in each segment; this checks short-lag behavior separately rather than letting the many long-lag points dominate the full-window regressions.
+With \texttt{FIT\_METHOD="auto"}, the code selects both interval bounds. Starting at the maximum lag, the algorithm chooses the saved lag closest to half its value, with the earlier lag on a tie, and repeats toward short lags. It stops before a nonpositive boundary or a segment containing fewer than five points, counting both ends. Adjacent segments share their boundary point. A fit of log(MSD) against log(lag) is performed in each segment; this checks short-lag behavior separately rather than letting the many long-lag points dominate the full-window regressions.
 
-Candidates are all runs of at least three consecutive segments. Every segment slope must satisfy $|\alpha-1|\leq\epsilon$, and the existing global/local screen must also pass over the complete run. Select the passing run with the most segments; later start breaks a tie. $R^2$ is not a selection score. The reported $D$ remains the ordinary linear fit with a free intercept. No passing run means $D$ is withheld and the script exits 1 after saving diagnostics.
+Candidates are all runs of at least three consecutive segments. Every segment slope must satisfy $|\alpha-1|\leq\epsilon$, and the existing global/local screen must also pass over the complete run. The passing run with the most segments is selected; later start breaks a tie. $R^2$ is not a selection score. The reported $D$ remains the ordinary linear fit with a free intercept. No passing run means $D$ is withheld and the script exits 1 after saving diagnostics.
 An optional \texttt{MIN\_START\_PS} discards segments starting below the supplied bound; it does not rebuild the boundaries. The report records every segment, candidate, tolerance and selection reason under \texttt{halved\_lag\_segment\_runs\_v1}. If \texttt{start\_is\_earliest\_testable} is true, the selected start is limited by saved-frame spacing or the optional bound, not identified from the curve; the script prints a note. For an accepted fit, false means an earlier eligible start existed. It is also false when no fit is selected. Neither a passing run nor a later selected start proves asymptotic diffusion. Ranges across passing runs and feasible endpoint perturbations remain descriptive sensitivity checks, not confidence intervals.
 
-To fit a saved CSV independently of trajectory reading, edit \texttt{fit\_msd.py} and run \texttt{python fit\_msd.py}. Set \texttt{CURVE}, its lag and MSD column names, \texttt{AXES} and the fitting settings. Input units must be ps and \AA$^2$; axes must match the original calculation. This script needs NumPy but not MDAnalysis. The trajectory script calculates MSD only; it neither imports nor invokes the fitter.
+Independent fitting of a saved CSV uses \texttt{fit\_msd.py}, executed as \texttt{python fit\_msd.py}. Its settings specify \texttt{CURVE}, the lag and MSD column names, \texttt{AXES} and the fitting options. Input units must be ps and \AA$^2$; axes must match the original calculation. This script needs NumPy but not MDAnalysis. The trajectory script calculates MSD only; it neither imports nor invokes the fitter.
 
 \section{Case study: water and supporting results}
+\label{sec:case-study}
 The following compact example loads the local water trajectory, selects oxygen sites and computes a fixed-origin MSD through 500~ps. It then calls the existing standalone fitting routine; fitting remains separate from trajectory loading.
 \begin{verbatim}
 import MDAnalysis as mda
@@ -167,7 +177,7 @@ print(fit["fit_start_ps"], fit["fit_stop_ps"], fit["D_cm2_per_s"])
 For this record, the selected interval is approximately 0.4--500~ps and the apparent $D$ is $4.5252\times10^{-5}$~cm$^2$/s. The returned dictionary also contains the screen diagnostics and tolerance; a withheld coefficient is \texttt{None}. This example assumes the checked, uniformly spaced, fixed-volume water trajectory. For repeated or large analyses, the two scripts above additionally check memory and save raw data and provenance. The raw water files are local and not publicly archived; the saved curves below allow readers to reproduce the fitting results.
 
 
-To run this example with the included ethanol data, replace the two filenames with \nolinkurl{examples/ethanol_water_1ns/topology.gro} and \nolinkurl{examples/ethanol_water_1ns/trajectory.xtc}, and the selection with \texttt{name C2}. The selected interval is then approximately 3.9--250~ps, with apparent $D=3.6340\times10^{-5}$~cm$^2$/s.
+For the included ethanol data, the two filenames become \nolinkurl{examples/ethanol_water_1ns/topology.gro} and \nolinkurl{examples/ethanol_water_1ns/trajectory.xtc}, and the selection becomes \texttt{name C2}. The selected interval is then approximately 3.9--250~ps, with apparent $D=3.6340\times10^{-5}$~cm$^2$/s.
 
 
 Figure~\ref{fig:water-msd} shows the water curve and the selected linear fit.
@@ -186,24 +196,32 @@ python tools/check_tutorial_results.py
 python preprint/check_automatic_windows.py
 \end{verbatim}
 \end{samepage}
-The scripts write \texttt{reader-results/} and \texttt{automatic-reader.json}; edit their output settings if those paths exist. The data comprise 1~ns bulk water (520 oxygen sites, 10,000 frames) and ethanol in water (20 C2 sites, 10,001 frames), both sampled at about 0.1~ps. The ethanol trajectory and its preparation inputs are included; the water trajectory is not yet publicly archived, but its saved MSD curves are included. The ethanol example uses OPLS-AA with TIP3P water \cite{Jorgensen1996,Jorgensen1983,Abraham2015}. The saved-curve commands do not validate trajectory preparation or unwrapping. They also generate optional diagnostic plots; none is needed for the origin-count proof.
+The scripts write \texttt{reader-results/} and \texttt{automatic-reader.json}; existing paths require different output settings. The data comprise 1~ns bulk water (520 oxygen sites, 10,000 frames) and ethanol in water (20 C2 sites, 10,001 frames), both sampled at about 0.1~ps. The ethanol trajectory and its preparation inputs are included; the water trajectory is not yet publicly archived, but its saved MSD curves are included. The ethanol example uses OPLS-AA with TIP3P water \cite{Jorgensen1996,Jorgensen1983,Abraham2015}. The saved-curve commands do not validate trajectory preparation or unwrapping. They also generate optional diagnostic plots; none is needed for the origin-count proof.
 
-To reproduce the withheld ethanol fit, first run \texttt{analyze\_msd.py} with its default filenames and selection. In \texttt{fit\_msd.py}, point \texttt{CURVE} to the saved MSD, set \texttt{FIT\_METHOD="manual"} and \texttt{FIT\_RANGE\_PS=(20,500)}, then run \texttt{python fit\_msd.py}. Exit 1 is expected; the raw MSD is preserved and rejection diagnostics are saved.
+Reproduction of the withheld ethanol fit begins with \texttt{analyze\_msd.py} using its default filenames and selection. In \texttt{fit\_msd.py}, \texttt{CURVE} identifies the saved MSD, while \texttt{FIT\_METHOD="manual"} and \texttt{FIT\_RANGE\_PS=(20,500)} specify the fit. The fitting step runs as \texttt{python fit\_msd.py}. Exit 1 is expected; the raw MSD is preserved and rejection diagnostics are saved.
 
 For a fixed-origin 20--500~ps fit, water passes with apparent $D=4.5240\times10^{-5}$~cm$^2$/s. Ethanol's global exponent is approximately 1.090 but its local exponents are 1.057, 1.117 and 1.200; the latter two fail the default tolerance and $D$ is withheld. Automatic fixed-origin selection gives approximately 0.4--500~ps for water and 3.9--250~ps for ethanol, with apparent coefficients $4.5252\times10^{-5}$ and $3.6340\times10^{-5}$~cm$^2$/s. Water starts at the earliest testable segment, whereas ethanol rejects earlier segments. With all available origins, the same intervals give $4.5333\times10^{-5}$ and $3.3003\times10^{-5}$~cm$^2$/s, respectively. These are examples from one trajectory per system, not precision estimates or evidence favoring one origin rule.
 
-The trajectory script exports \texttt{msd.csv} (raw lag in ps, MSD in \AA$^2$, and origins per atom) and \texttt{summary.json}. The standalone fitter saves a separate JSON report. Provenance identifies the raw topology and trajectory by path and size without hashing their contents, records their time/frame range and sampling interval, and records the lag range, requested and actual fit ranges, origin mode, tolerance, decisions, software versions and output hashes. Input metadata avoids an extra full-file read but does not uniquely identify contents. Keep these files together: another reader, script or agent can plot the raw results without rerunning the trajectory. No smoothing is applied.
+The trajectory script exports \texttt{msd.csv} (raw lag in ps, MSD in \AA$^2$, and origins per atom) and \texttt{summary.json}. The standalone fitter saves a separate JSON report. Provenance identifies the raw topology and trajectory by path and size without hashing their contents, records their time/frame range and sampling interval, and records the lag range, requested and actual fit ranges, origin mode, tolerance, decisions, software versions and output hashes. Input metadata avoids an extra full-file read but does not uniquely identify contents. These files are retained together: another reader, script or agent can plot the raw results without rerunning the trajectory. No smoothing is applied.
 
-Both origin averages are evaluated using FFT correlations and checked against direct displacement sums. PyLAT already uses fixed origins and automatic slope screening \cite{PyLAT2019,PyLATsource}; this workflow adds explicit choices, screened reporting and provenance rather than claiming those ideas are new. See \texttt{docs/REFERENCE.md} for implementation details and comparisons. The companion code and saved curves are available at \url{https://github.com/askforarun/msd-analysis}; run the Python scripts from that repository. Original code is MIT licensed; third-party materials retain their own terms.
+Both origin averages are evaluated using FFT correlations and checked against direct displacement sums. PyLAT already uses fixed origins and automatic slope screening \cite{PyLAT2019,PyLATsource}; this workflow adds explicit choices, screened reporting and provenance rather than claiming those ideas are new. Implementation details and comparisons appear in \texttt{docs/REFERENCE.md}. The companion code and saved curves are available at \url{https://github.com/askforarun/msd-analysis}; the Python scripts run from that repository. Original code is MIT licensed; third-party materials retain their own terms.
 
 \section{Practical recommendations}
-Start with a maximum lag near half the recorded span as a practical compromise between lag reach and averaging support. With all available origins, this retains roughly half the frames as starts even at the longest reported lag; fixed-origin averaging uses that same count throughout. Half is not a universal cutoff or a guarantee of adequate sampling. Check whether changing the maximum lag changes the selected fitting interval and apparent diffusion coefficient. Report the origin convention, maximum lag, fitting interval and slope tolerance together.
+A maximum lag near half the recorded span provides a practical starting compromise between lag reach and averaging support. With all available origins, this retains roughly half the frames as starts even at the longest reported lag; fixed-origin averaging uses that same count throughout. Half is not a universal cutoff or a guarantee of adequate sampling. Sensitivity checks assess whether changing the maximum lag changes the selected fitting interval and apparent diffusion coefficient. Reports include the origin convention, maximum lag, fitting interval and slope tolerance together.
 
 \section{Using saved results in other workflows}
-Readers, scripts and AI agents can use the saved CSV/JSON without rerunning a trajectory. Keep the edited Python scripts with their results. Read a fresh report rather than interpreting console prose: null $D$ means withheld, not zero, and the reason and actual interval must accompany it. Exit status 1 identifies scientific withholding only when that report exists; unexpected failures may also exit nonzero. No separate agent interface is needed.
+Readers, scripts and AI agents can use the saved CSV/JSON without rerunning a trajectory. The edited Python scripts are retained with their results. Downstream workflows read a fresh report rather than interpreting console prose: null $D$ means withheld, not zero, and the reason and actual interval must accompany it. Exit status 1 identifies scientific withholding only when that report exists; unexpected failures may also exit nonzero. No separate agent interface is needed.
+
+\subsection{Optional execution tracking with Sumatra}
+The optional example \texttt{track\_fit\_sumatra.py} applies established execution tracking \cite{Davison2012} to the saved-curve fitting step. After creation of an MSD CSV, the settings in \texttt{fit\_msd.py} specify a fresh output file:
+\begin{verbatim}
+python -m pip install -r requirements-provenance.txt
+python track_fit_sumatra.py
+\end{verbatim}
+From a Git checkout, Sumatra records the code revision, tracked changes, parameters, execution context and input/output checksums. Small source snapshots and a JSON export support inspection. A record distinguishes a reported coefficient, scientific withholding and an execution failure. The record is retained with the raw MSD and the trajectory and fit reports; execution tracking alone does not validate the physical regime. Sumatra is optional, and the ordinary scripts remain independent. Details are in \texttt{docs/PROVENANCE.md}.
 
 \section*{Declaration of AI use}
-The author used the AI tools Claude Code (Anthropic) and Codex (OpenAI) to help write and test the companion code, draft and edit the text, and check the manuscript against the code and saved results. The author reviewed and edited the output and takes full responsibility for the content.
+The author used the AI tools Claude Code (Anthropic) and Codex (OpenAI) to help write and test the companion code, draft and edit the text, and check the manuscript against the code and saved results. The AI search tool Consensus was used for literature searching. The author reviewed and edited the output and takes full responsibility for the content.
 
 \begin{thebibliography}{99}
 \small
@@ -212,7 +230,7 @@ The author used the AI tools Claude Code (Anthropic) and Codex (OpenAI) to help 
 \bibitem{Jorgensen1983} W. L. Jorgensen, J. Chandrasekhar, J. D. Madura, R. W. Impey, and M. L. Klein, ``Comparison of simple potential functions for simulating liquid water,'' \emph{J. Chem. Phys.} \textbf{79}, 926--935 (1983). \url{https://doi.org/10.1063/1.445869}.
 \bibitem{Jorgensen1996} W. L. Jorgensen, D. S. Maxwell, and J. Tirado-Rives, ``Development and Testing of the OPLS All-Atom Force Field on Conformational Energetics and Properties of Organic Liquids,'' \emph{J. Am. Chem. Soc.} \textbf{118}, 11225--11236 (1996). \url{https://doi.org/10.1021/ja9621760}.
 \bibitem{MDAnalysis2011} N. Michaud-Agrawal, E. J. Denning, T. B. Woolf, and O. Beckstein, ``MDAnalysis: A toolkit for the analysis of molecular dynamics simulations,'' \emph{J. Comput. Chem.} \textbf{32}, 2319--2327 (2011). \url{https://doi.org/10.1002/jcc.21787}.
-\bibitem{Maginn2019} E. J. Maginn, R. A. Messerly, D. J. Carlson, D. R. Roe, and J. R. Elliott, ``Best Practices for Computing Transport Properties 1. Self-Diffusivity and Viscosity from Equilibrium Molecular Dynamics,'' \emph{Living J. Comput. Mol. Sci.} \textbf{1}, 6324 (2019). \url{https://doi.org/10.33011/livecoms.1.1.6324}.
+\bibitem{Maginn2019} E. J. Maginn, R. A. Messerly, D. J. Carlson, D. R. Roe, and J. R. Elliott, ``Best Practices for Computing Transport Properties 1. Self-Diffusivity and Viscosity from Equilibrium Molecular Dynamics [Article v1.0],'' \emph{Living J. Comput. Mol. Sci.} \textbf{1}, 6324 (2019). \url{https://doi.org/10.33011/livecoms.1.1.6324}.
 \bibitem{GromacsMSD} GROMACS Developers, ``gmx msd,'' GROMACS 2026.4 documentation. \url{https://manual.gromacs.org/documentation/2026.4/onlinehelp/gmx-msd.html}. Accessed 3 December 2026.
 \bibitem{MDAnalysisMSD} MDAnalysis Developers, ``Mean Squared Displacement --- MDAnalysis.analysis.msd,'' version 2.11.0. \url{https://docs.mdanalysis.org/2.11.0/documentation_pages/analysis/msd.html}. Accessed 3 December 2026.
 \bibitem{Bullerjahn2020} J. T. Bullerjahn, S. von B\"ulow, and G. Hummer, ``Optimal estimates of self-diffusion coefficients from molecular dynamics simulations,'' \emph{J. Chem. Phys.} \textbf{153}, 024116 (2020). \url{https://doi.org/10.1063/5.0008312}.
@@ -220,5 +238,20 @@ The author used the AI tools Claude Code (Anthropic) and Codex (OpenAI) to help 
 \bibitem{PyLAT2019} M. T. Humbert, Y. Zhang, and E. J. Maginn, ``PyLAT: Python LAMMPS Analysis Tools,'' \emph{J. Chem. Inf. Model.} \textbf{59}, 1301--1305 (2019). \url{https://doi.org/10.1021/acs.jcim.9b00066}.
 \bibitem{PyLATsource} MaginnGroup, ``PyLAT: Python LAMMPS Analysis Tools,'' source files \texttt{src/MSD.py} and \texttt{src/calcDiffusivity.py}, master branch. \url{https://github.com/MaginnGroup/PyLAT}. Accessed 4 December 2026.
 \bibitem{VonBulow2020} S. von B\"ulow, J. T. Bullerjahn, and G. Hummer, ``Systematic errors in diffusion coefficients from long-time molecular dynamics simulations at constant pressure,'' \emph{J. Chem. Phys.} \textbf{153}, 021101 (2020). \url{https://doi.org/10.1063/5.0008316}.
+
+\bibitem{Tang2004} Y. W. Tang, K.-Y. Chan, and I. Szalai, ``Structural and Transport Properties of an SPC/E Electrolyte in a Nanopore,'' \emph{J. Phys. Chem. B} \textbf{108}, 18204--18213 (2004). \url{https://doi.org/10.1021/jp0465985}.
+\bibitem{Bengtson2014} A. Bengtson, H. O. Nam, S. Saha, R. Sakidja, and D. Morgan, ``First-principles molecular dynamics modeling of the LiCl--KCl molten salt system,'' \emph{Comput. Mater. Sci.} \textbf{83}, 362--370 (2014). \url{https://doi.org/10.1016/j.commatsci.2013.10.043}.
+\bibitem{PymatgenDiffusion} pymatgen-analysis-diffusion developers, ``DiffusionAnalyzer,'' source file \nolinkurl{src/pymatgen/analysis/diffusion/analyzer.py}. \url{https://github.com/materialyzeai/pymatgen-analysis-diffusion/blob/main/src/pymatgen/analysis/diffusion/analyzer.py}. Accessed 15 December 2026.
+\bibitem{Kneller1995} G. R. Kneller, V. Keiner, M. Kneller, and M. Schiller, ``nMOLDYN: A program package for a neutron scattering oriented analysis of Molecular Dynamics simulations,'' \emph{Comput. Phys. Commun.} \textbf{91}, 191--214 (1995). \url{https://doi.org/10.1016/0010-4655(95)00048-K}.
+\bibitem{DeBuyl2018} P. de Buyl, ``tidynamics: A tiny package to compute the dynamics of stochastic and molecular simulations,'' \emph{J. Open Source Softw.} \textbf{3}, 877 (2018). \url{https://doi.org/10.21105/joss.00877}.
+\bibitem{MorganMcCluskey2026} B. J. Morgan and A. R. McCluskey, ``Uncertainty in MD-derived diffusion coefficients depends on analysis protocol, not just simulation data,'' \emph{Solid State Ionics} \textbf{444}, 117249 (2026). \url{https://doi.org/10.1016/j.ssi.2026.117249}.
+\bibitem{LiNi2023} Y. Li and H. Ni, ``MD2D: A python module for accurate determination of diffusion coefficient from molecular dynamics,'' \emph{Comput. Phys. Commun.} \textbf{284}, 108599 (2023). \url{https://doi.org/10.1016/j.cpc.2022.108599}.
+\bibitem{Moustafa2024} S. G. Moustafa, A. J. Schultz, and J. F. Douglas, ``Efficient single-run implementation of generalized Einstein relation to compute transport coefficients: A binary-based time sampling,'' \emph{J. Chem. Phys.} \textbf{160}, 024114 (2024). \url{https://doi.org/10.1063/5.0188081}.
+\bibitem{Tan2026} S. Tan, B. Liang, D. Lu, C. Ji, W. Ji, Z. Li, and T. Hou, ``PEMD: a high-throughput simulation and analysis framework for solid polymer electrolytes,'' \emph{Digital Discovery} \textbf{5}, 193--202 (2026). \url{https://doi.org/10.1039/D5DD00454C}.
+\bibitem{Amin2026} I. Amin, Y. Jian, N. Kumar, et al., ``Distilling Large-Scale Machine Learning Interatomic Potentials to Predict Long-Timescale Electrolyte Transport Properties,'' arXiv:2610.39513 (2026), preprint. \url{https://doi.org/10.48550/arXiv.2610.39513}.
+\bibitem{Pranami2015} G. Pranami and M. H. Lamm, ``Estimating Error in Diffusion Coefficients Derived from Molecular Dynamics Simulations,'' \emph{J. Chem. Theory Comput.} \textbf{11}, 4586--4592 (2015). \url{https://doi.org/10.1021/acs.jctc.5b00574}.
+
+\bibitem{Davison2012} A. P. Davison, ``Automated Capture of Experiment Context for Easier Reproducibility in Computational Research,'' \emph{Comput. Sci. Eng.} \textbf{14}(4), 48--56 (2012). \url{https://doi.org/10.1109/MCSE.2012.41}.
+\bibitem{Huber2020} S. P. Huber, S. Zoupanos, M. Uhrin, et al., ``AiiDA 1.0, a scalable computational infrastructure for automated reproducible workflows and data provenance,'' \emph{Sci. Data} \textbf{7}, 300 (2020). \url{https://doi.org/10.1038/s41597-020-00638-4}.
 \end{thebibliography}
 \end{document}
