@@ -1,0 +1,262 @@
+{
+  "scope": "One 1 ns record per system; all-origin MSD averaged over all selected molecules.",
+  "noise": "standard error between molecules divided by the MSD; not an uncertainty for D",
+  "curve_sha256": {
+    "water": "cdcff6a30faa00d0907e12602148aec103ebaba36dff8fcb50a640be8a7f146a",
+    "ethanol": "df0cb1a096ea4700e749fa1674219314ac3b9abd57d4bf5e7560e5a90c8bf2ee"
+  },
+  "noise_by_lag": [
+    {
+      "system": "water",
+      "lag_ps": 20.0,
+      "origins": 9800,
+      "msd_angstrom2": 56.144009,
+      "noise_percent": 0.41820312475370264
+    },
+    {
+      "system": "water",
+      "lag_ps": 100.0,
+      "origins": 9000,
+      "msd_angstrom2": 277.707217,
+      "noise_percent": 0.9822827182773575
+    },
+    {
+      "system": "water",
+      "lag_ps": 500.0,
+      "origins": 5000,
+      "msd_angstrom2": 1372.592741,
+      "noise_percent": 2.6613897851001385
+    },
+    {
+      "system": "water",
+      "lag_ps": 900.0,
+      "origins": 1000,
+      "msd_angstrom2": 2533.196691,
+      "noise_percent": 3.7261464668477258
+    },
+    {
+      "system": "water",
+      "lag_ps": 999.9,
+      "origins": 1,
+      "msd_angstrom2": 2897.268569,
+      "noise_percent": 3.8898371454358602
+    },
+    {
+      "system": "ethanol",
+      "lag_ps": 20.0,
+      "origins": 9801,
+      "msd_angstrom2": 35.948126,
+      "noise_percent": 1.7697528933775295
+    },
+    {
+      "system": "ethanol",
+      "lag_ps": 100.0,
+      "origins": 9001,
+      "msd_angstrom2": 184.243229,
+      "noise_percent": 4.348442568817549
+    },
+    {
+      "system": "ethanol",
+      "lag_ps": 500.0,
+      "origins": 5001,
+      "msd_angstrom2": 1223.484214,
+      "noise_percent": 13.283531012521916
+    },
+    {
+      "system": "ethanol",
+      "lag_ps": 900.0,
+      "origins": 1001,
+      "msd_angstrom2": 2140.69587,
+      "noise_percent": 20.350562221620017
+    },
+    {
+      "system": "ethanol",
+      "lag_ps": 1000.0,
+      "origins": 1,
+      "msd_angstrom2": 2326.88127,
+      "noise_percent": 18.561933329756872
+    }
+  ],
+  "fits": [
+    {
+      "system": "water",
+      "window_ps": [
+        20,
+        250
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.535952519278561,
+      "r_squared": 0.9999734460039267,
+      "global_slope": 0.9867960667532891,
+      "local_slopes": [
+        0.9905537391276462,
+        0.9819268578135332,
+        0.9850766419204694
+      ],
+      "passes_screen": true
+    },
+    {
+      "system": "water",
+      "window_ps": [
+        20,
+        500
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.531127192879643,
+      "r_squared": 0.9999377634885892,
+      "global_slope": 0.9880886902649337,
+      "local_slopes": [
+        0.9867549457366468,
+        0.9847871531214554,
+        1.0071697232740378
+      ],
+      "passes_screen": true
+    },
+    {
+      "system": "water",
+      "window_ps": [
+        20,
+        750
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.611152066921333,
+      "r_squared": 0.9998478700725107,
+      "global_slope": 0.9956184042768896,
+      "local_slopes": [
+        0.9858380058893526,
+        1.0051165864406488,
+        1.0323986716313907
+      ],
+      "passes_screen": true
+    },
+    {
+      "system": "water",
+      "window_ps": [
+        20,
+        999.9
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.718670586513084,
+      "r_squared": 0.9993627332789207,
+      "global_slope": 1.003918536469686,
+      "local_slopes": [
+        0.9884208320667308,
+        1.0227196097683906,
+        1.057076904740371
+      ],
+      "passes_screen": true
+    },
+    {
+      "system": "ethanol",
+      "window_ps": [
+        20,
+        250
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 3.325222921647539,
+      "r_squared": 0.999049297209549,
+      "global_slope": 1.0410792850797277,
+      "local_slopes": [
+        1.0185980793838934,
+        1.0602785612618857,
+        1.0950407399638988
+      ],
+      "passes_screen": true
+    },
+    {
+      "system": "ethanol",
+      "window_ps": [
+        20,
+        500
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.054458304468879,
+      "r_squared": 0.9900228298101407,
+      "global_slope": 1.107474922469385,
+      "local_slopes": [
+        1.0429729523636744,
+        1.1566773235907715,
+        1.320108961449784
+      ],
+      "passes_screen": false
+    },
+    {
+      "system": "ethanol",
+      "window_ps": [
+        20,
+        750
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.479176116813789,
+      "r_squared": 0.9936178701475186,
+      "global_slope": 1.1450159317958843,
+      "local_slopes": [
+        1.073596926993208,
+        1.2897402407419516,
+        1.1982468106470807
+      ],
+      "passes_screen": false
+    },
+    {
+      "system": "ethanol",
+      "window_ps": [
+        20,
+        1000.0
+      ],
+      "unchecked_D_1e-5_cm2_per_s": 4.187598358011553,
+      "r_squared": 0.9903755288917896,
+      "global_slope": 1.1248342202837156,
+      "local_slopes": [
+        1.110377092841045,
+        1.2576604372642894,
+        0.8439750041097536
+      ],
+      "passes_screen": false
+    }
+  ],
+  "ethanol_msd_in_three_independent_runs_angstrom2": {
+    "100": [
+      184.2432,
+      185.5438,
+      171.7457
+    ],
+    "500": [
+      1223.4842,
+      1020.0972,
+      833.2798
+    ],
+    "900": [
+      2140.6959,
+      1774.293,
+      1643.0576
+    ]
+  },
+  "ethanol_runs_fit_20_500ps": [
+    {
+      "run": 1,
+      "unchecked_D_1e-5_cm2_per_s": 4.054844636756927,
+      "global_slope": 1.107096277439931,
+      "local_slopes": [
+        1.042823105213479,
+        1.1566305990700834,
+        1.3199379900310855
+      ],
+      "passes_screen": false
+    },
+    {
+      "run": 2,
+      "unchecked_D_1e-5_cm2_per_s": 3.374731639579252,
+      "global_slope": 1.030961466239938,
+      "local_slopes": [
+        1.026993748102898,
+        1.0029437734422542,
+        1.0961855864518466
+      ],
+      "passes_screen": true
+    },
+    {
+      "run": 3,
+      "unchecked_D_1e-5_cm2_per_s": 2.8022321482949586,
+      "global_slope": 0.9776087708075791,
+      "local_slopes": [
+        0.9518228935260267,
+        1.0252877323110428,
+        1.0085326752177173
+      ],
+      "passes_screen": true
+    }
+  ]
+}

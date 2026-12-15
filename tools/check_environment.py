@@ -1,15 +1,14 @@
 """Check the tutorial's worked environment without changing it."""
-import argparse
 from importlib import metadata
 from pathlib import Path
 import platform
 import sys
 
 
+STRICT = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--strict', action='store_true', help='Fail on any worked-version difference')
-    args = parser.parse_args()
     expected = {'MDAnalysis': '2.11.0', 'numpy': '2.5.5', 'scipy': '1.18.1',
                 'tidynamics': '1.1.2', 'matplotlib': '3.11.2'}
     missing, differences = [], []
@@ -33,7 +32,7 @@ def main():
         print('Missing:', ', '.join(missing), file=sys.stderr)
     if differences:
         print('Worked-version differences:', ', '.join(differences), file=sys.stderr)
-    if missing or (args.strict and differences):
+    if missing or (STRICT and differences):
         raise SystemExit(1)
     print('Environment check passed; version agreement does not establish scientific validity.')
 

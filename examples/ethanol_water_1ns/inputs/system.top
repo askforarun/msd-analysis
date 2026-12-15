@@ -1,0 +1,8 @@
+#include "oplsaa.ff/forcefield.itp"
+#include "ethanol.itp"
+#include "oplsaa.ff/tip3p.itp"
+[ system ]
+20 ethanol in 2000 TIP3P water
+[ molecules ]
+ETH 20
+SOL 2000

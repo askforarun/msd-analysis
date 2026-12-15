@@ -3,13 +3,14 @@ import numpy as np
 import pytest
 from MDAnalysis.coordinates.memory import MemoryReader
 
-from msd_blocks import block_msds, fit_diffusion
+from msd_blocks import block_msds
+from msd_fitting import fit_diffusion
 
 
-def test_max_lag_cannot_exceed_half_the_block():
+def test_max_lag_cannot_exceed_the_recorded_span():
     universe = mda.Universe.empty(2)
     universe.load_new(np.zeros((10, 2, 3)), format=MemoryReader, dt=0.1)
-    with pytest.raises(ValueError, match="half the block"):
+    with pytest.raises(ValueError, match="recorded block span"):
         next(block_msds(universe, "all", 1, 1, unwrap=False))
 
 
@@ -52,7 +53,7 @@ def test_gro_xtc_float32_clock_and_msd(tmp_path):
 
 
 def test_diffusion_diagnostics_report_exact_line_and_units():
-    from msd_blocks import fit_diffusion_diagnostics
+    from msd_fitting import fit_diffusion_diagnostics
     times = np.arange(11.)
     fit = fit_diffusion_diagnostics(times, 12 * times + 7, "xyz", (2, 8))
     assert fit["D_angstrom2_per_ps"] == pytest.approx(2)
@@ -66,7 +67,7 @@ def test_diffusion_diagnostics_report_exact_line_and_units():
 
 
 def test_diffusion_diagnostics_match_hand_calculated_residuals():
-    from msd_blocks import fit_diffusion_diagnostics
+    from msd_fitting import fit_diffusion_diagnostics
     times = np.arange(1., 6.)
     # Residuals sum to zero and are orthogonal to times, so the fitted line is 2*t+3.
     msd = 2 * times + 3 + np.array([1, -2, 2, -2, 1])
@@ -87,53 +88,14 @@ def test_diffusion_diagnostics_match_hand_calculated_residuals():
     ([0, 1, 2, 3], "x", (2, 3)),
 ])
 def test_diffusion_diagnostics_reject_invalid_fits(msd, axes, window):
-    from msd_blocks import fit_diffusion_diagnostics
+    from msd_fitting import fit_diffusion_diagnostics
     with pytest.raises(ValueError):
         fit_diffusion_diagnostics(np.arange(4.), msd, axes, window)
 
 
-def test_cli_exports_diffusion_and_quality_for_diffusive_test_trajectory(tmp_path):
-    import csv
-    import json
-    from pathlib import Path
-    import subprocess
-    import sys
-    import msd_blocks
-    # Each step displaces a different particle: exact ensemble MSD = lag/39.
-    coordinates = np.zeros((40, 39, 3), dtype=np.float32)
-    coordinates[:, :, 0] = np.arange(40)[:, None] > np.arange(39)[None, :]
-    universe = mda.Universe.empty(39)
-    universe.load_new(coordinates, format=MemoryReader, dt=1., dimensions=[100, 100, 100, 90, 90, 90])
-    gro, xtc = tmp_path / "topology.gro", tmp_path / "trajectory.xtc"
-    universe.atoms.write(str(gro))
-    with mda.Writer(str(xtc), 39) as writer:
-        for _ in universe.trajectory:
-            writer.write(universe.atoms)
-    output = tmp_path / "results"
-    run = subprocess.run([sys.executable, "-B", str(Path(msd_blocks.__file__).resolve()), str(gro), str(xtc),
-                          "--block-ps", "40", "--fit-ps", "2", "18", "--already-unwrapped",
-                          "--output", str(output)], check=True, capture_output=True, text=True)
-    summary = json.loads((output / "summary.json").read_text())
-    import hashlib
-    assert summary["provenance"]["inputs"]["trajectory"]["sha256"] == hashlib.sha256(xtc.read_bytes()).hexdigest()
-    fit = summary["block_fits"][0]
-    assert fit["D_angstrom2_per_ps"] == pytest.approx(1 / (39 * 6), rel=1e-5)
-    assert fit["r_squared"] == pytest.approx(1)
-    assert fit["rmse_angstrom2"] < 1e-6
-    assert fit["regime_status"] == "passes_diffusive_screen"
-    assert fit["loglog_slope"] == pytest.approx(1, rel=1e-5)
-    assert summary["block_D_angstrom2_per_ps"] == [fit["D_angstrom2_per_ps"]]
-    assert summary["mean_D_cm2_per_s"] == fit["D_cm2_per_s"]
-    with (output / "diffusion_fits.csv").open() as stream:
-        rows = list(csv.DictReader(stream))
-    assert len(rows) == 1 and rows[0]["block"] == "1"
-    assert float(rows[0]["r_squared"]) == fit["r_squared"]
-    assert "R²=" in run.stdout and "residual RMSE=" in run.stdout
-
-
 @pytest.mark.parametrize("power,accepted", [(1., True), (.6, False), (2., False), (0., False)])
 def test_regime_screen_distinguishes_power_laws(power, accepted):
-    from msd_blocks import checked_diffusion_fit
+    from msd_fitting import checked_diffusion_fit
     times = np.linspace(1, 100, 101)
     fit = checked_diffusion_fit(times, 6 * times ** power, "xyz", (1, 100))
     assert (fit["D_angstrom2_per_ps"] is not None) == accepted
@@ -145,7 +107,7 @@ def test_regime_screen_distinguishes_power_laws(power, accepted):
 
 
 def test_regime_screen_checks_local_behavior_and_minimum_points():
-    from msd_blocks import assess_diffusive_regime
+    from msd_fitting import assess_diffusive_regime
     times = np.linspace(1, 100, 101)
     # A global slope of exactly one can conceal a crossover in local slopes.
     log_t = np.log(times)
@@ -163,7 +125,7 @@ def test_regime_screen_checks_local_behavior_and_minimum_points():
 
 
 def test_regime_tolerance_is_configurable_and_recorded():
-    from msd_blocks import checked_diffusion_fit
+    from msd_fitting import checked_diffusion_fit
     times = np.linspace(1, 100, 101)
     values = times ** .85
     assert checked_diffusion_fit(times, values, "x", (1, 100))["D_angstrom2_per_ps"] is None
@@ -172,65 +134,40 @@ def test_regime_tolerance_is_configurable_and_recorded():
     assert relaxed["loglog_slope_tolerance"] == .2
 
 
-def test_cli_withholds_rejected_D_and_mean_but_preserves_all_blocks(tmp_path, monkeypatch, capsys):
-    import json
-    import sys
-    from types import SimpleNamespace
-    import msd_blocks
-    times = np.arange(21.)
-    good = 1.2 * times
-    bad = times**2
-    monkeypatch.setattr(msd_blocks.mda, "Universe", lambda *args: SimpleNamespace(trajectory=SimpleNamespace(dt=1.)))
-    monkeypatch.setattr(msd_blocks, "block_msds", lambda *args: iter([
-        (1, times, np.full(21, 20), good, 0), (2, times, np.full(21, 20), bad, 0)]))
-    top, traj = tmp_path / "top", tmp_path / "traj"
-    top.write_text("mock topology")
-    traj.write_text("mock trajectory")
-    monkeypatch.setattr(sys, "argv", ["msd-blocks", str(top), str(traj), "--block-ps", "40", "--fit-ps", "2", "18",
-                                    "--output", str(tmp_path / "out")])
-    with pytest.raises(SystemExit, match="screening failed"):
-        msd_blocks.main()
-    summary = json.loads((tmp_path / "out/summary.json").read_text())
-    assert summary["block_D_angstrom2_per_ps"][0] == pytest.approx(.2)
-    assert summary["block_D_angstrom2_per_ps"][1] is None
-    assert summary["mean_D_cm2_per_s"] is None
-    assert summary["rejected_fit_blocks"] == [2]
-    assert summary["block_fits"][1]["loglog_slope"] == pytest.approx(2)
-    assert summary["block_fits"][1]["r_squared"] > .9
-    assert len((tmp_path / "out/msd.csv").read_text().splitlines()) == 43
-    assert (tmp_path / "out/diffusion_fits.csv").exists()
-    assert "D withheld" in capsys.readouterr().err
-
-
-def test_automatic_widest_and_abstention():
-    from msd_blocks import automatic_diffusion_fit
-    t = np.arange(101, dtype=float)
-    good = automatic_diffusion_fit(t, 6 * t, min_start_ps=1)
-    assert good['fit_start_ps'] == 1
-    assert good['fit_stop_ps'] == 100
+def test_automatic_most_segments_and_abstention():
+    from msd_fitting import automatic_diffusion_fit
+    t = np.arange(1025, dtype=float)
+    good = automatic_diffusion_fit(t, 6*t)
+    assert (good['fit_start_ps'], good['fit_stop_ps']) == (4, 1024)
     assert good['D_angstrom2_per_ps'] == pytest.approx(1)
+    assert good['start_is_earliest_testable'] is True
     audit = good['automatic_selection']
+    assert audit['algorithm'] == 'halved_lag_segment_runs_v1'
     assert audit['candidate_count'] > 1
-    assert audit['selected_candidate_id'] is not None
-    bad = automatic_diffusion_fit(t, t ** 0.6, min_start_ps=1)
+    assert all(s['n_points'] >= 5 for s in audit['segments'])
+    assert all(c['n_segments'] >= 3 for c in audit['candidates'])
+    assert good['n_segments'] == len(audit['segments'])
+    bad = automatic_diffusion_fit(t, t**0.5)
     assert bad['D_cm2_per_s'] is None
     assert bad['automatic_selection']['selected_candidate_id'] is None
     assert all(c['D_cm2_per_s'] is None for c in bad['automatic_selection']['candidates'])
 
 
-def test_automatic_rejects_short_record_and_invalid_limits():
-    from msd_blocks import automatic_diffusion_fit
+def test_automatic_rejects_short_record_and_invalid_minimum():
+    from msd_fitting import automatic_diffusion_fit
     t = np.arange(10, dtype=float)
-    result = automatic_diffusion_fit(t, t, min_start_ps=1)
+    result = automatic_diffusion_fit(t, t)
     assert result['D_cm2_per_s'] is None
     assert result['automatic_selection']['candidate_count'] == 0
-    with pytest.raises(ValueError):
-        automatic_diffusion_fit(t, t, min_span_fraction=0, min_start_ps=1)
+    assert result['start_is_earliest_testable'] is False
+    for bound in (-1, float('nan'), float('inf')):
+        with pytest.raises(ValueError, match='min_start_ps'):
+            automatic_diffusion_fit(t, t, min_start_ps=bound)
 
 
 def test_minimum_start_and_boundary_sensitivity():
-    from msd_blocks import automatic_diffusion_fit
-    t = np.arange(101, dtype=float)
+    from msd_fitting import automatic_diffusion_fit
+    t = np.arange(1001, dtype=float)
     fit = automatic_diffusion_fit(t, 6*t, min_start_ps=20)
     assert fit['fit_start_ps'] >= 20
     assert fit['boundary_sensitivity']['max_relative_change'] < 1e-12
@@ -241,47 +178,22 @@ def test_minimum_start_and_boundary_sensitivity():
 
 
 def test_common_replica_window_and_reproducible_bootstrap():
-    from msd_blocks import analyze_independent_replicas
-    t = np.arange(101, dtype=float)
+    from msd_fitting import analyze_independent_replicas
+    t = np.arange(1001, dtype=float)
     curves = np.array([6*t, 12*t, 18*t])
-    a = analyze_independent_replicas(t, curves, min_start_ps=20, bootstrap_samples=4, seed=9)
-    b = analyze_independent_replicas(t, curves, min_start_ps=20, bootstrap_samples=4, seed=9)
+    a = analyze_independent_replicas(t, curves, bootstrap_samples=4, seed=9)
+    b = analyze_independent_replicas(t, curves, bootstrap_samples=4, seed=9)
     assert a == b
     assert len({(f['fit_start_ps'], f['fit_stop_ps']) for f in a['replica_fits_common_window']}) == 1
     assert a['bootstrap']['failed_selections'] == 0
-    bad = analyze_independent_replicas(t, np.array([t**.6, t**.6]), min_start_ps=20, bootstrap_samples=2)
+    bad = analyze_independent_replicas(t, np.array([t**.6, t**.6]), bootstrap_samples=2)
     assert bad['bootstrap']['failed_selections'] == 2
     assert bad['bootstrap']['reported_conditional_percentiles_cm2_per_s'] is None
 
 
-def test_cli_automatic_requires_start_and_exports_decision(tmp_path):
-    import subprocess, sys, json
-    from pathlib import Path
-    import msd_blocks
-    script = str(Path(msd_blocks.__file__).resolve())
-    missing = subprocess.run([sys.executable, script, 'top', 'traj', '--block-ps', '40', '--auto-fit',
-                              '--output', str(tmp_path/'missing')], capture_output=True, text=True)
-    assert missing.returncode != 0
-    assert '--auto-min-start-ps' in missing.stderr
-    # Reuse the deterministic molecular file fixture generated by the CLI diagnostic test.
-    test_cli_exports_diffusion_and_quality_for_diffusive_test_trajectory(tmp_path)
-    output = tmp_path/'automatic'
-    gro = next(tmp_path.glob('*.gro'))
-    xtc = next(tmp_path.glob('*.xtc'))
-    run = subprocess.run([sys.executable, script, str(gro), str(xtc), '--block-ps', '40',
-                          '--already-unwrapped', '--auto-fit', '--auto-min-start-ps', '2',
-                          '--auto-min-points', '9', '--output', str(output)], capture_output=True, text=True)
-    assert run.returncode == 0, run.stderr
-    summary = json.loads((output/'summary.json').read_text())
-    fit = summary['block_fits'][0]
-    assert fit['fit_start_ps'] >= 2
-    assert fit['automatic_selection']['algorithm'] == 'log_grid_widest_passing_v2'
-    assert fit['boundary_sensitivity']['results']
-
-
 @pytest.mark.parametrize('power,accepted', [(0.9, True), (1.1, True), (0.8999, False), (1.1001, False)])
 def test_closed_slope_boundary_roundoff(power, accepted):
-    from msd_blocks import checked_diffusion_fit
+    from msd_fitting import checked_diffusion_fit
     t = np.linspace(20, 100, 81)
     fit = checked_diffusion_fit(t, t**power, 'xyz', (20, 100))
     assert (fit['D_cm2_per_s'] is not None) == accepted
@@ -289,7 +201,7 @@ def test_closed_slope_boundary_roundoff(power, accepted):
 
 
 def test_offset_line_preserves_fit_but_withholds_screened_D():
-    from msd_blocks import checked_diffusion_fit, fit_diffusion_diagnostics
+    from msd_fitting import checked_diffusion_fit, fit_diffusion_diagnostics
     t = np.linspace(20, 100, 81)
     y = 3*t + 80
     raw = fit_diffusion_diagnostics(t, y, 'xyz', (20, 100))
@@ -301,16 +213,16 @@ def test_offset_line_preserves_fit_but_withholds_screened_D():
 
 
 def test_plateau_surfaces_longest_rejected_candidate():
-    from msd_blocks import automatic_diffusion_fit
+    from msd_fitting import automatic_diffusion_fit
     t = np.arange(501, dtype=float)
     y = 3*np.minimum(t, 180)
-    fit = automatic_diffusion_fit(t, y, min_start_ps=20)
+    fit = automatic_diffusion_fit(t, y, min_start_ps=None)
     assert fit['D_cm2_per_s'] is not None
     assert fit['longer_window_rejected']
     assert fit['longest_candidate']['fit_stop_ps'] == 500
     assert fit['longest_candidate']['D_cm2_per_s'] is None
     assert fit['fit_stop_ps'] < 500
-    assert fit['boundary_sensitivity']['max_relative_change'] > .01
+    assert fit['boundary_sensitivity']['results']
 
 
 @pytest.mark.parametrize('n,last,axes', [(9, 1, 'x'), (9, 4, 'xyz'), (10, 5, 'xy')])
@@ -354,7 +266,7 @@ def test_block_buffer_preserves_reader_double_precision():
 
 
 def test_replica_mean_cannot_hide_failed_replica():
-    from msd_blocks import analyze_independent_replicas
+    from msd_fitting import analyze_independent_replicas
     t = np.arange(201, dtype=float)
     curves = np.array([3*t]*30 + [3*t**.75])
     result = analyze_independent_replicas(t, curves, min_start_ps=20, bootstrap_samples=3, seed=20261204)
@@ -365,9 +277,9 @@ def test_replica_mean_cannot_hide_failed_replica():
 
 
 def test_bootstrap_failure_fraction_policy(monkeypatch):
-    import msd_blocks
-    t = np.arange(101, dtype=float)
-    original = msd_blocks.automatic_diffusion_fit
+    import msd_fitting
+    t = np.arange(1001, dtype=float)
+    original = msd_fitting.automatic_diffusion_fit
     base = original(t, 6*t, min_start_ps=20)
     calls = [0]
     def controlled(*args, **kwargs):
@@ -375,10 +287,10 @@ def test_bootstrap_failure_fraction_policy(monkeypatch):
         if calls[0] == 2:
             return {**base, 'D_cm2_per_s': None, 'analysis_status': 'inconclusive'}
         return base
-    monkeypatch.setattr(msd_blocks, 'automatic_diffusion_fit', controlled)
+    monkeypatch.setattr(msd_fitting, 'automatic_diffusion_fit', controlled)
     for limit, reportable in ((.3, True), (.2, False)):
         calls[0] = 0
-        result = msd_blocks.analyze_independent_replicas(t, np.array([6*t,6*t]), min_start_ps=20,
+        result = msd_fitting.analyze_independent_replicas(t, np.array([6*t,6*t]), min_start_ps=20,
                      bootstrap_samples=4, max_bootstrap_failure_fraction=limit)
         report = result['bootstrap']
         assert report['failure_fraction'] == .25
@@ -387,7 +299,7 @@ def test_bootstrap_failure_fraction_policy(monkeypatch):
 
 
 def test_gentle_crossover_can_pass_and_is_not_certified_diffusion():
-    from msd_blocks import automatic_diffusion_fit
+    from msd_fitting import automatic_diffusion_fit
     t = np.arange(501, dtype=float)
     # A 5% reduction in slope is deliberately inside the descriptive screen.
     y = 3*t - .15*np.maximum(t-180, 0)
@@ -406,3 +318,114 @@ def test_layer_conditioned_msd_distinguishes_reentry_from_continuous_survival():
     rows = list(layer_conditioned_msd(xy, membership, np.array([0]), np.arange(3)))
     assert rows[-1] == (2, 2, 1, 0.5, 2.0, 8.0, 10.0, 0.0, 16.0, 16.0)
     assert rows[0][1:4] == (2, 2, 1.0)
+
+
+def test_fit_accepts_rounded_endpoint_but_rejects_real_overrun():
+    from msd_fitting import checked_diffusion_fit, fit_diffusion_diagnostics
+    lags = np.arange(5001) * (499.99998 / 5000)
+    msd = 2.7 * lags
+    fit = checked_diffusion_fit(lags, msd, "xyz", (20, 500))
+    assert fit["regime_status"] == "passes_diffusive_screen"
+    assert fit["D_angstrom2_per_ps"] == pytest.approx(0.45)
+    assert fit["fit_stop_ps"] == lags[-1]
+    with pytest.raises(ValueError, match="beyond the maximum lag"):
+        fit_diffusion_diagnostics(lags, msd, "xyz", (20, 500.01))
+    rejected = checked_diffusion_fit(lags, msd, "xyz", (20, 500.01))
+    assert rejected["D_cm2_per_s"] is None
+    assert "beyond the maximum lag" in rejected["regime_reason"]
+
+
+@pytest.mark.parametrize("nominal_stop", [500., 2500., 3000., 5000., 50000.])
+def test_rounded_endpoint_tolerance_scales_to_long_records(nominal_stop):
+    from msd_fitting import checked_diffusion_fit, fit_diffusion_diagnostics
+    dt = 0.09999999629143953  # the worked water trajectory's stored spacing
+    lags = np.arange(round(nominal_stop / 0.1) + 1) * dt
+    fit = checked_diffusion_fit(lags, 2.7 * lags, "xyz", (20, nominal_stop))
+    assert fit["D_angstrom2_per_ps"] == pytest.approx(0.45)
+    assert fit["fit_stop_ps"] == lags[-1]
+    with pytest.raises(ValueError, match="beyond the maximum lag"):
+        fit_diffusion_diagnostics(lags, 2.7 * lags, "xyz", (20, nominal_stop + dt / 2))
+
+
+def test_halved_search_excludes_ballistic_start_and_flags_found_boundary():
+    from msd_fitting import automatic_diffusion_fit
+    t = np.arange(4097, dtype=float)
+    y = t*t / (1+t/10)
+    fit = automatic_diffusion_fit(t, y)
+    assert fit['D_cm2_per_s'] is not None
+    assert fit['fit_start_ps'] > 10
+    assert fit['start_is_earliest_testable'] is False
+    assert all(s['passes_slope_screen'] for s in fit['automatic_selection']['segments']
+               if s['segment_id'] in fit['segment_ids'])
+
+
+def test_halved_optional_minimum_filters_segments_without_rebuilding():
+    from msd_fitting import automatic_diffusion_fit
+    t = np.arange(1025, dtype=float)
+    base = automatic_diffusion_fit(t, t)
+    bounded = automatic_diffusion_fit(t, t, min_start_ps=10)
+    assert bounded['fit_start_ps'] == 16
+    assert bounded['start_is_earliest_testable'] is True
+    assert [(s['start_index'],s['stop_index']) for s in base['automatic_selection']['segments']] == [
+           (s['start_index'],s['stop_index']) for s in bounded['automatic_selection']['segments']]
+    assert all(s['eligible'] == (s['start_ps'] >= 10) for s in bounded['automatic_selection']['segments'])
+    assert automatic_diffusion_fit(t, t, min_start_ps=300)['D_cm2_per_s'] is None
+    assert automatic_diffusion_fit(t, t, min_start_ps=0)['fit_start_ps'] == base['fit_start_ps']
+
+
+def test_halved_tie_prefers_later_run_despite_lower_r_squared(monkeypatch):
+    import msd_fitting
+    t = np.arange(1025, dtype=float)
+    boundaries = np.array([4,8,16,32,64,128,256,512,1024])
+    exponents = [1,1,1,.5,.5,1,1,1]
+    values = np.ones(len(boundaries))
+    for i,power in enumerate(exponents):
+        values[i+1] = values[i] * (boundaries[i+1]/boundaries[i])**power
+    y = np.zeros_like(t)
+    y[1:] = np.exp(np.interp(np.log(t[1:]), np.log(boundaries), np.log(values)))
+    original = msd_fitting.checked_diffusion_fit
+    def diagnostic_with_lower_later_r2(*args, **kwargs):
+        fit = original(*args, **kwargs)
+        fit['r_squared'] = .01 if args[3][0] >= 128 else 1.
+        return fit
+    monkeypatch.setattr(msd_fitting, 'checked_diffusion_fit', diagnostic_with_lower_later_r2)
+    fit = msd_fitting.automatic_diffusion_fit(t, y)
+    assert (fit['fit_start_ps'],fit['fit_stop_ps'],fit['n_segments']) == (128,1024,3)
+    assert fit['r_squared'] == .01
+
+
+def test_halved_boundaries_choose_earlier_saved_lag_on_tie():
+    from msd_fitting import automatic_diffusion_fit
+    t = np.arange(5001, dtype=float) * 0.10000000149011612
+    fit = automatic_diffusion_fit(t, t)
+    segments = fit['automatic_selection']['segments']
+    assert [(s['start_index'],s['stop_index']) for s in segments] == [
+        (4,9),(9,19),(19,39),(39,78),(78,156),(156,312),(312,625),
+        (625,1250),(1250,2500),(2500,5000)]
+
+
+@pytest.mark.parametrize('dataset,mode,start,stop,D,earliest', [
+    ('tip3p_1ns','fixed',.4,500,4.5252e-5,True),
+    ('tip3p_1ns','all',.4,500,4.5333e-5,True),
+    ('ethanol_water_1ns','fixed',3.9,250,3.6340e-5,False),
+    ('ethanol_water_1ns','all',3.9,250,3.3003e-5,False)])
+def test_halved_saved_molecular_reference_results(dataset,mode,start,stop,D,earliest):
+    import csv
+    from pathlib import Path
+    from msd_fitting import automatic_diffusion_fit
+    path = Path(__file__).parent/'examples'/dataset/'sampling_results/msd_comparison.csv'
+    with path.open() as stream:
+        rows=[r for r in csv.DictReader(stream) if r['fixed_half_msd_angstrom2']]
+    key = 'fixed_half_msd_angstrom2' if mode=='fixed' else 'all_half_msd_angstrom2'
+    fit=automatic_diffusion_fit([float(r['lag_ps']) for r in rows],[float(r[key]) for r in rows])
+    assert (fit['fit_start_ps'],fit['fit_stop_ps']) == pytest.approx((start,stop),rel=1e-6)
+    assert fit['D_cm2_per_s'] == pytest.approx(D,rel=2e-5)
+    assert fit['start_is_earliest_testable'] is earliest
+
+
+def test_frame_interval_rounding_does_not_grow_to_fractional_frames():
+    from msd_blocks import frame_count
+    with pytest.raises(ValueError,match='not a multiple'):
+        frame_count(600000.6,1)
+    assert frame_count(600000.000001,1)==600000
+    assert frame_count(1000,0.09999999629143953)==10000

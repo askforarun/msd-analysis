@@ -1,0 +1,139 @@
+{
+  "selection": "name C2",
+  "selected_atoms": 20,
+  "frames": 10001,
+  "dt_ps": 0.10000000149011612,
+  "elapsed_record_ps": 1000.0,
+  "max_fixed_lag_ps": 500.0000074505806,
+  "fixed_origins_per_atom": 5001,
+  "axes": "xyz",
+  "unwrap": "sequential MDAnalysis NoJump; once for both estimators",
+  "drift_removal": "none; matches production default",
+  "diffusion_fit": "not performed",
+  "smoothing": "none",
+  "all_origin_backend": "MDAnalysis EinsteinMSD fft=True",
+  "fixed_origin_backend": "production fixed_origin_msd",
+  "box_edge_min_angstrom": [
+    39.649715423583984,
+    39.649715423583984,
+    39.649715423583984
+  ],
+  "box_edge_max_angstrom": [
+    39.649715423583984,
+    39.649715423583984,
+    39.649715423583984
+  ],
+  "direct_checks": [
+    {
+      "lag_frames": 1,
+      "all_fft_minus_direct_angstrom2": -1.2765621892896206e-12,
+      "fixed_fft_minus_direct_angstrom2": 2.175204460996838e-13
+    },
+    {
+      "lag_frames": 100,
+      "all_fft_minus_direct_angstrom2": -1.3642420526593924e-12,
+      "fixed_fft_minus_direct_angstrom2": 2.3803181647963356e-13
+    },
+    {
+      "lag_frames": 1000,
+      "all_fft_minus_direct_angstrom2": -2.7853275241795927e-12,
+      "fixed_fft_minus_direct_angstrom2": -3.979039320256561e-13
+    },
+    {
+      "lag_frames": 5000,
+      "all_fft_minus_direct_angstrom2": -7.73070496506989e-12,
+      "fixed_fft_minus_direct_angstrom2": -9.094947017729282e-13
+    },
+    {
+      "lag_frames": 9000,
+      "all_fft_minus_direct_angstrom2": -8.822098607197404e-11
+    },
+    {
+      "lag_frames": 10000,
+      "all_fft_minus_direct_angstrom2": -8.058714229264297e-08
+    }
+  ],
+  "shared_endpoint_difference_angstrom2": 6.821210263296962e-12,
+  "maximum_absolute_percent_difference_shared_range": 10.832077804522445,
+  "lag_at_maximum_percent_difference_ps": 114.40000170469284,
+  "signed_percent_difference_at_maximum": 10.832077804522445,
+  "rms_percent_difference_shared_positive_lags": 8.000339019767258,
+  "selected_lags": [
+    {
+      "requested_lag_ps": 1,
+      "actual_lag_ps": 1.0000000149011612,
+      "all_msd_angstrom2": 2.381930874759587,
+      "all_origins_per_atom": 9991,
+      "fixed_msd_angstrom2": 2.394917025251794,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 0.5451942636042105
+    },
+    {
+      "requested_lag_ps": 20,
+      "actual_lag_ps": 20.000000298023224,
+      "all_msd_angstrom2": 35.948126006289044,
+      "all_origins_per_atom": 9801,
+      "fixed_msd_angstrom2": 37.09855986822302,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 3.2002610142534564
+    },
+    {
+      "requested_lag_ps": 100,
+      "actual_lag_ps": 100.00000149011612,
+      "all_msd_angstrom2": 184.2432289543887,
+      "all_origins_per_atom": 9001,
+      "fixed_msd_angstrom2": 203.56430127553696,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 10.486720424299216
+    },
+    {
+      "requested_lag_ps": 250,
+      "actual_lag_ps": 250.0000037252903,
+      "all_msd_angstrom2": 496.16315846276973,
+      "all_origins_per_atom": 7501,
+      "fixed_msd_angstrom2": 540.4213764790647,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 8.920093574343044
+    },
+    {
+      "requested_lag_ps": 500,
+      "actual_lag_ps": 500.0000074505806,
+      "all_msd_angstrom2": 1223.4842137686117,
+      "all_origins_per_atom": 5001,
+      "fixed_msd_angstrom2": 1223.4842137686185,
+      "fixed_origins_per_atom": 5001,
+      "fixed_minus_all_percent": 5.575233571903696e-13
+    },
+    {
+      "requested_lag_ps": 750,
+      "actual_lag_ps": 750.0000111758709,
+      "all_msd_angstrom2": 1879.1016442969637,
+      "all_origins_per_atom": 2501
+    },
+    {
+      "requested_lag_ps": 900,
+      "actual_lag_ps": 900.0000134110451,
+      "all_msd_angstrom2": 2140.6958701973153,
+      "all_origins_per_atom": 1001
+    },
+    {
+      "requested_lag_ps": 999.9,
+      "actual_lag_ps": 999.9000148996711,
+      "all_msd_angstrom2": 2327.8954486427997,
+      "all_origins_per_atom": 2
+    }
+  ],
+  "python_version": "3.12.16",
+  "numpy_version": "2.5.5",
+  "mdanalysis_version": "2.11.0",
+  "tidynamics_version": "1.1.2",
+  "input_sha256": {
+    "/mnt/scratch/users/ass2009/msd-analysis/examples/ethanol_water_1ns/topology.gro": "39bed41784f49e0e4b9ab54790231440dcc03bc7944bc0b44d455433b409ed30",
+    "/mnt/scratch/users/ass2009/msd-analysis/examples/ethanol_water_1ns/trajectory.xtc": "da2960a9c21bef921f971ad025fcbb7251ed347cc560831d8f14328d8328ece5"
+  },
+  "source_sha256": {
+    "compare_sampling.py": "008ec168b8b12eabb9f472c1d93ee02da46b8a7fb5ffc42296ccfe7dd6e26697",
+    "msd_blocks.py": "766fa8e1e99b3c1ebc28a02c6859491e5f243029c0e9bd338a91d29c3f9c53ff"
+  },
+  "interpretation": "Single-record descriptive comparison; differences do not establish noise reduction or accuracy improvement."
+}

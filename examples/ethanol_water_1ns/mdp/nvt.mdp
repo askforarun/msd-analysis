@@ -1,0 +1,16 @@
+integrator = md
+dt = 0.002
+tcoupl = v-rescale
+tc-grps = System
+tau-t = 1.0
+ref-t = 300
+cutoff-scheme = Verlet
+coulombtype = PME
+rcoulomb = 1.0
+rvdw = 1.0
+DispCorr = EnerPres
+constraints = h-bonds
+nsteps = 50000
+gen-vel = yes
+gen-temp = 300
+gen-seed = @SEED@

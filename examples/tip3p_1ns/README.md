@@ -7,25 +7,22 @@ spaced by 0.1 ps and the cubic box edge is about 2.49126 nm. Both data files are
 
 From the repository root:
 
-```bash
-python msd_blocks.py examples/tip3p_1ns/topology.pdb examples/tip3p_1ns/trajectory.dcd \
-  --selection 'name O' --block-ps 1000 --max-lag-ps 500 --output tip3p-msd
+Edit `analyze_msd.py` in the repository root:
+
+```python
+TOPOLOGY = "examples/tip3p_1ns/topology.pdb"
+TRAJECTORY = "examples/tip3p_1ns/trajectory.dcd"
+SELECTION = "name O"
+OUTPUT_DIR = Path("tip3p-msd")
 ```
 
+Run `python analyze_msd.py`. The raw water files are local and not publicly archived; readers can use the saved curves instead.
 
 ## MSD sampling comparison
 
-Compare MDAnalysis all-origin MSD with the production half-range fixed-origin
-MSD on exactly the same sequentially unwrapped oxygen coordinates:
+This optional diagnostic shows the full lag range. `analyze_msd.py` defaults to half, but an explicit `MAX_LAG_PS` can extend to the full span. The fixed-origin half-range curve uses 5,000 starts at each lag; all-origin counts decrease from 9,999 at the first positive lag to 1 at the last.
 
-```bash
-python examples/tip3p_1ns/compare_sampling.py \
-  --output examples/tip3p_1ns/sampling_results
-```
-
-Install the package dependencies (including tidynamics) and Matplotlib first.
-Choose a fresh output directory; existing results are preserved. To regenerate
-only the figures, pass `--plot-only` with the existing output directory.
+Edit the filenames, selection and `OUTPUT_DIR` at the top of `compare_sampling.py`, then run `python examples/tip3p_1ns/compare_sampling.py`. Use a fresh output directory. Setting `PLOT_ONLY=True` redraws existing data. Dependencies are in the root requirements file.
 
 The saved [comparison](sampling_results/sampling_comparison.png) shows almost
 overlapping curves: the maximum absolute relative difference over 0–500 ps is
@@ -44,23 +41,7 @@ single-record comparison, not a measurement of noise reduction or accuracy.
 
 ## What happens beyond half?
 
-`beyond_half.py` divides the 520 waters at random into ten groups of 52 and draws
-one all-origin MSD curve for each group:
-
-```bash
-# With the trajectory:
-python examples/tip3p_1ns/beyond_half.py --output beyond-half-new
-# From the saved curves only:
-python examples/tip3p_1ns/beyond_half.py \
-  --from-saved examples/tip3p_1ns/beyond_half_results --output beyond-half-redrawn
-```
-
-The [figure](beyond_half_results/beyond_half.png) shows the groups moving apart
-smoothly as the lag increases. The median scatter over 1000 random divisions is
-1.3% at 20 ps, 8.1% at 500 ps and 11.3% at 900 ps. The script draws the division
-closest to the median, because a single random division can mislead.
-
-Every particle is checked against direct displacement sums at six lags on both
-sides of half, and the 520-water average is checked against the saved MDAnalysis
-curve. Groups share one trajectory: they are not independent replicas, and their
-scatter is not an uncertainty for D.
+See [half_lag_comparison.py](../half_lag_comparison.py), which compares this water record
+with [ethanol in water](../ethanol_water_1ns/README.md) up to the longest possible lag.
+Water noise (standard error between molecules) is 1.0% at 100 ps, 2.7% at 500 ps and 3.7%
+at 900 ps. This is one run, so it does not show that half, or any other lag, is a safe cutoff.

@@ -1,6 +1,5 @@
-"""Plot the TIP3P pilot's first block and its log–log slope."""
+"""Edit the input/output paths to plot a water MSD and its log–log slope."""
 
-import argparse
 from pathlib import Path
 
 import matplotlib
@@ -10,13 +9,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
+MSD_CSV = Path("msd-results/msd.csv")
+FIGURE = Path("water-msd.png")
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("msd_csv", type=Path)
-    parser.add_argument("figure", type=Path)
-    args = parser.parse_args()
-    data = np.genfromtxt(args.msd_csv, delimiter=",", names=True)
-    mask = (data["block"] == 1) & (data["lag_ps"] > 0) & (data["msd_angstrom2"] > 0)
+    if FIGURE.exists():
+        raise SystemExit("Choose a fresh FIGURE path")
+    data = np.genfromtxt(MSD_CSV, delimiter=",", names=True)
+    mask = (data["lag_ps"] > 0) & (data["msd_angstrom2"] > 0)
     lag = data["lag_ps"][mask]
     msd = data["msd_angstrom2"][mask]
     fit = (lag >= 20) & (lag <= 100)
@@ -31,7 +31,7 @@ def main():
               label=f"Log–log fit: slope {alpha:.3f}")
     ax.set(xlabel="Lag time (ps)", ylabel="3D MSD (Å²)", title="Bulk TIP3P at 300 K · first 1 ns")
     ax.legend(frameon=False)
-    fig.savefig(args.figure, dpi=180)
+    fig.savefig(FIGURE, dpi=180)
     plt.close(fig)
     print(f"Log–log slope (20–100 ps): {alpha:.6f}")
 

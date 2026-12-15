@@ -17,3 +17,9 @@ examples/cellulose_water_10wt/inputs/
 examples/cellulose_water_10wt/protocol_reference/
 examples/cellulose_water_10wt/solvent_pool.gro
 examples/cellulose_water_10wt/solvate.log
+
+# Default outputs of the editable Python scripts.
+/msd-results/
+/msd-fit.json
+/automatic-reader.json
+/water-case-figure/

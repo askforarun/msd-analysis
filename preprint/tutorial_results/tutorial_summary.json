@@ -1,13 +1,44 @@
 {
-  "scope": "bulk-water example only; saved-curve reanalysis, no new trajectory simulation",
+  "scope": "bulk-water and ethanol examples; saved-curve reanalysis, no new trajectory simulation",
   "source_csv_sha256": {
-    "examples/tip3p_1ns/sampling_results/msd_comparison.csv": "4e8ec8cbe7f916759fdec424edf45ef3c4df70f52b403221c0459b7e0cf47ada"
+    "examples/tip3p_1ns/sampling_results/msd_comparison.csv": "4e8ec8cbe7f916759fdec424edf45ef3c4df70f52b403221c0459b7e0cf47ada",
+    "examples/ethanol_water_1ns/sampling_results/msd_comparison.csv": "55b6d2dc6d91f5f5f9ccf2dd76f62f6d7677a582b1d9f5448b59080095a6b3fc"
   },
-  "implementation_sha256": "e954a0814a2fd868da2765c746fc8ebb173c6881bf74192fad9a56769df1903c",
-  "tutorial_script_sha256": "07ff4ad18923ee3eacf10ee94e3797fc2f0877d4ce44311306e8853c626ba12e",
+  "implementation_sha256": "766fa8e1e99b3c1ebc28a02c6859491e5f243029c0e9bd338a91d29c3f9c53ff",
+  "fitting_implementation_sha256": "a850ebbe636793250fabdf04abb990873214cb3fc38277400f054c0597f85bbb",
+  "memory_implementation_sha256": "e32496c2b68db67725d3ba40b327a9fdddcd831a719df273ea6da8bb663c42d6",
+  "tutorial_script_sha256": "85fa2a12311aa5f35c9af50cdcd49a97258132c9abefdb796f616dda3b7e5300",
   "numpy_version": "2.5.5",
   "matplotlib_version": "3.11.2",
   "criterion": "global and three local log-log slopes in [0.9,1.1]; at least nine points",
+  "origin_sets": {
+    "bulk_water": {
+      "frames_N": 10000,
+      "maximum_lag_frames_L": 5000,
+      "fixed_origins_K": 5000,
+      "maximum_lag_ps": 499.9999814571977,
+      "longest_possible_lag_ps": 999.8999629181039,
+      "all_origins_at_first_positive_lag": 9999,
+      "all_origins_at_L": 5000,
+      "cropped_minus_full_max_abs_angstrom2": 0.0,
+      "fixed_minus_all_at_L_angstrom2": 3.183231456205249e-12,
+      "largest_fixed_minus_all_percent": -0.7914639256338618,
+      "lag_of_largest_difference_ps": 289.9999892451746
+    },
+    "ethanol_water": {
+      "frames_N": 10001,
+      "maximum_lag_frames_L": 5000,
+      "fixed_origins_K": 5001,
+      "maximum_lag_ps": 500.0000074505806,
+      "longest_possible_lag_ps": 1000.0000149011612,
+      "all_origins_at_first_positive_lag": 10000,
+      "all_origins_at_L": 5001,
+      "cropped_minus_full_max_abs_angstrom2": 0.0,
+      "fixed_minus_all_at_L_angstrom2": 6.821210263296962e-12,
+      "largest_fixed_minus_all_percent": 10.832077804522445,
+      "lag_of_largest_difference_ps": 114.40000170469284
+    }
+  },
   "fits": [
     {
       "dataset": "bulk_water",
@@ -316,6 +347,318 @@
         [
           260.0999903540342,
           499.9999814571977
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "all_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 100,
+      "D_angstrom2_per_ps": 0.30959091743680905,
+      "D_cm2_per_s": 3.095909174368091e-05,
+      "slope_angstrom2_per_ps": 1.8575455046208544,
+      "intercept_angstrom2": -1.509192963349288,
+      "r_squared": 0.9999923059619577,
+      "rmse_angstrom2": 0.11899188052709105,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 99.900001488626,
+      "n_fit_points": 800,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 1.0178661972886727,
+      "local_loglog_slopes": [
+        1.0229187783074751,
+        1.0135157074982506,
+        1.0081978900409505
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          59.900000892579556
+        ],
+        [
+          40.00000059604645,
+          79.90000119060278
+        ],
+        [
+          60.00000089406967,
+          99.900001488626
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "all_origins",
+      "requested_start_ps": 100,
+      "requested_stop_ps": 250,
+      "D_angstrom2_per_ps": 0.3471051921247752,
+      "D_cm2_per_s": 3.471051921247752e-05,
+      "slope_angstrom2_per_ps": 2.082631152748651,
+      "intercept_angstrom2": -28.20592465140286,
+      "r_squared": 0.9997045081566276,
+      "rmse_angstrom2": 1.5504216699654916,
+      "fit_start_ps": 100.00000149011612,
+      "fit_stop_ps": 249.90000372380018,
+      "n_fit_points": 1500,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 1.0858998743973904,
+      "local_loglog_slopes": [
+        1.0736210241335702,
+        1.0914275190379454,
+        1.0985911354671154
+      ],
+      "local_window_bounds_ps": [
+        [
+          100.00000149011612,
+          174.9000026062131
+        ],
+        [
+          137.50000204890966,
+          212.40000316500664
+        ],
+        [
+          175.0000026077032,
+          249.90000372380018
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "all_origins",
+      "requested_start_ps": 250,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 2.9195930128849965,
+      "intercept_angstrom2": -260.1081449752191,
+      "r_squared": 0.9966585112928749,
+      "rmse_angstrom2": 12.20024302911306,
+      "fit_start_ps": 250.0000037252903,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 2500,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 1.3123266852209607,
+      "local_loglog_slopes": [
+        1.2454032574001275,
+        1.3210301192760787,
+        1.4043841273660185
+      ],
+      "local_window_bounds_ps": [
+        [
+          250.0000037252903,
+          374.90000558644533
+        ],
+        [
+          312.5000046566129,
+          437.4000065177679
+        ],
+        [
+          375.00000558793545,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "all_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 2.4324627559355925,
+      "intercept_angstrom2": -74.27926333164879,
+      "r_squared": 0.9900268690904819,
+      "rmse_angstrom2": 33.828993761505274,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 4800,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 1.107445607296784,
+      "local_loglog_slopes": [
+        1.0429534882302134,
+        1.1566264156427666,
+        1.3200702562769517
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          259.9000038728118
+        ],
+        [
+          140.00000208616257,
+          379.90000566095114
+        ],
+        [
+          260.0000038743019,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 100,
+      "D_angstrom2_per_ps": 0.3486935975069447,
+      "D_cm2_per_s": 3.486935975069447e-05,
+      "slope_angstrom2_per_ps": 2.092161585041668,
+      "intercept_angstrom2": -5.4554361770227375,
+      "r_squared": 0.999965125505688,
+      "rmse_angstrom2": 0.28533548653625757,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 99.900001488626,
+      "n_fit_points": 800,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 1.0611189399602683,
+      "local_loglog_slopes": [
+        1.0816007816563529,
+        1.0480206940376742,
+        1.0282045984276231
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          59.900000892579556
+        ],
+        [
+          40.00000059604645,
+          79.90000119060278
+        ],
+        [
+          60.00000089406967,
+          99.900001488626
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 100,
+      "requested_stop_ps": 250,
+      "D_angstrom2_per_ps": 0.37593859826338666,
+      "D_cm2_per_s": 3.7593859826338666e-05,
+      "slope_angstrom2_per_ps": 2.25563158958032,
+      "intercept_angstrom2": -24.46793254077095,
+      "r_squared": 0.9999454729557723,
+      "rmse_angstrom2": 0.7212511739148603,
+      "fit_start_ps": 100.00000149011612,
+      "fit_stop_ps": 249.90000372380018,
+      "n_fit_points": 1500,
+      "regime_status": "passes_diffusive_screen",
+      "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+      "loglog_slope": 1.0706453003801226,
+      "local_loglog_slopes": [
+        1.0711791886481505,
+        1.0788513022769304,
+        1.057580053585675
+      ],
+      "local_window_bounds_ps": [
+        [
+          100.00000149011612,
+          174.9000026062131
+        ],
+        [
+          137.50000204890966,
+          212.40000316500664
+        ],
+        [
+          175.0000026077032,
+          249.90000372380018
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 250,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 2.7841632382750903,
+      "intercept_angstrom2": -166.02393855479517,
+      "r_squared": 0.9997571056697819,
+      "rmse_angstrom2": 3.131882723559194,
+      "fit_start_ps": 250.0000037252903,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 2500,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 1.198529819273483,
+      "local_loglog_slopes": [
+        1.2040508612567273,
+        1.2143022338478302,
+        1.1694619748305501
+      ],
+      "local_window_bounds_ps": [
+        [
+          250.0000037252903,
+          374.90000558644533
+        ],
+        [
+          312.5000046566129,
+          437.4000065177679
+        ],
+        [
+          375.00000558793545,
+          499.9000074490905
+        ]
+      ],
+      "loglog_slope_tolerance": 0.1,
+      "slope_boundary_atol": 1e-12
+    },
+    {
+      "dataset": "ethanol_water",
+      "method": "fixed_origins",
+      "requested_start_ps": 20,
+      "requested_stop_ps": 500,
+      "D_angstrom2_per_ps": null,
+      "D_cm2_per_s": null,
+      "slope_angstrom2_per_ps": 2.490175315423228,
+      "intercept_angstrom2": -54.41417454481656,
+      "r_squared": 0.9963976602255882,
+      "rmse_angstrom2": 20.74705805759651,
+      "fit_start_ps": 20.000000298023224,
+      "fit_stop_ps": 499.9000074490905,
+      "n_fit_points": 4800,
+      "regime_status": "not_identified_in_requested_window",
+      "regime_reason": "Global or local log-log slope lies outside 1 +/- configured tolerance",
+      "loglog_slope": 1.0899980889365701,
+      "local_loglog_slopes": [
+        1.05745266527067,
+        1.1168520945891136,
+        1.2001681949689553
+      ],
+      "local_window_bounds_ps": [
+        [
+          20.000000298023224,
+          259.9000038728118
+        ],
+        [
+          140.00000208616257,
+          379.90000566095114
+        ],
+        [
+          260.0000038743019,
+          499.9000074490905
         ]
       ],
       "loglog_slope_tolerance": 0.1,

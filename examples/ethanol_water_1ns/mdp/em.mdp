@@ -1,0 +1,9 @@
+integrator = steep
+emtol = 500
+nsteps = 5000
+cutoff-scheme = Verlet
+coulombtype = PME
+rcoulomb = 1.0
+rvdw = 1.0
+DispCorr = EnerPres
+constraints = h-bonds
