@@ -66,7 +66,8 @@
     "practical_recommendations": "Added to manuscript: half span as starting compromise, not guarantee; maximum-lag sensitivity and explicit reporting; PDF rebuilt",
     "ethanol_case_study": "Ran the actual water snippet with only the stated ethanol file/selection substitutions: 3.900000058\u2013250.000003725 ps, D=3.634044571996638e-5 cm2/s",
     "third_person": "All narrative and instructions use third-person/declarative wording; first/second-person pronoun check passed outside literal code and bibliography. Six code blocks and seven equations unchanged.",
-    "script_function_bridge": "Section 4 identifies origin_msd in msd_blocks and the manual/automatic functions in msd_fitting; no CLI introduced."
+    "script_function_bridge": "Section 4 identifies origin_msd in msd_blocks and the manual/automatic functions in msd_fitting; no CLI introduced.",
+    "endpoint_equality": "Section 2.3 explicitly limits equality to k=L for each chosen maximum; shorter positive lags can differ, and both estimates are zero at lag zero."
   },
   "publication": "No commit, push, tag or upload performed by this work",
   "not_checked": [
@@ -153,7 +154,7 @@
     "web_source_entries": 4,
     "numerical_code_changed": false,
     "tests": "Documentation-only changes; numerical tests not rerun. Earlier 142-pass result retained.",
-    "manuscript_sha256": "beb0975d21bf693a717255203bb98460fe7318037ae06f85c52886bc21c824ca",
-    "pdf_sha256": "0e9b95fe94dbc9ad8f80d9f3014b32607c99066e63ad6545704cd11161b9e37a"
+    "manuscript_sha256": "d535243860a24d41cdbadee20f8f2dc471281422dde7bd880987b146eb2fa751",
+    "pdf_sha256": "446c157479a75030d0e204d645f926d7f7e088e2ad4853bc4d81bb43b42767ba"
   }
 }

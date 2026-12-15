@@ -90,7 +90,7 @@ For every valid maximum $L$, substitution of $k=L$ into Eq.~\ref{eq:all} gives
  =\widehat M_{\mathrm{fixed}}(L;L).
  \label{eq:equality}
 \end{equation}
-The observations and denominator are identical. Equality therefore holds below half, at half, above half and at the full span; it is not specific to half. At $0<k<L$, all-origin averaging includes $L-k$ extra starts per particle, so the values can differ. Both are zero at lag zero.
+At the endpoint $k=L$ of each calculation, the observations and denominator are identical, so the two MSD estimates are equal. This endpoint equality holds whether the chosen maximum lag is below, equal to or above half the recorded span, including the full span. It does not imply equality of the complete curves: at shorter positive lags $0<k<L$, all-origin averaging includes $L-k$ extra starts per particle, so the MSD values can differ. Both estimates are zero at lag zero because every displacement is zero.
 
 Half is the recommended default compromise between lag reach and averaging support, not a physical boundary or a guarantee of accuracy. The code sets $L=\lfloor N/2\rfloor$ by default, within half a saved-frame interval of $T/2$; the example above makes it exactly half. Explicit larger requests through $N-1$ are allowed in both modes, with a sampling warning and no automatic mode switch.
 
