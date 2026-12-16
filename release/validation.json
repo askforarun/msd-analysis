@@ -58,16 +58,17 @@
     "scope": "additional RAM estimate, not a guaranteed bound; arrays in RAM, no disk-backed scratch arrays"
   },
   "documentation": {
-    "pdf_pages": 10,
-    "pdf": "Rebuilt after third-person revision, reference audit, origin-table caption/label and script/function explanation; ten pages, 25 resolved references, no unresolved citations or overfull boxes; table layout inspected.",
+    "pdf_pages": 11,
+    "pdf": "Rebuilt with software-origin table, MDTransport citation and water-only GROMACS command/comparison in Section 5.1; eleven pages, 26 resolved references, no overfull boxes; comparison page visually inspected.",
     "title": "MSD Origins: FFT-Based MSD Averaging and Automated Diffusion Fitting",
     "water_case_study": "Section 5 merges reproduction instructions with MDAnalysis-loading snippet; snippet run against local water trajectory and reproduced D=4.525203119451074e-5 cm2/s",
     "water_figure": "Raw fixed-origin water MSD through 500 ps with automatic free-intercept linear fit; regenerated from saved CSV, slope-derived D verified",
     "practical_recommendations": "Added to manuscript: half span as starting compromise, not guarantee; maximum-lag sensitivity and explicit reporting; PDF rebuilt",
     "ethanol_case_study": "Ran the actual water snippet with only the stated ethanol file/selection substitutions: 3.900000058\u2013250.000003725 ps, D=3.634044571996638e-5 cm2/s",
-    "third_person": "All narrative and instructions use third-person/declarative wording; first/second-person pronoun check passed outside literal code and bibliography. Six code blocks and seven equations unchanged.",
+    "third_person": "All manuscript prose uses third-person/declarative wording; first/second-person pronoun check passed outside literal code and bibliography. Original equations and code blocks preserved; one runnable GROMACS block added.",
     "script_function_bridge": "Section 4 identifies origin_msd in msd_blocks and the manual/automatic functions in msd_fitting; no CLI introduced.",
-    "endpoint_equality": "Section 2.3 explicitly limits equality to k=L for each chosen maximum; shorter positive lags can differ, and both estimates are zero at lag zero."
+    "endpoint_equality": "Section 2.3 explicitly limits equality to k=L for each chosen maximum; shorter positive lags can differ, and both estimates are zero at lag zero.",
+    "software_origin_table": "Table 1 compares MSD Origins, MDAnalysis 2.11.0, GROMACS 2026.4, PyLAT, pymatgen and MDTransport inspected FFT path. MDTransport uses N-k origins at positive lags. GROMACS examples: 99/91/51 origins at 20/100/500 ps with 10 ps restart, versus 981/901/501 with 1 ps restart, for 1001 frames spaced 1 ps."
   },
   "publication": "No commit, push, tag or upload performed by this work",
   "not_checked": [
@@ -111,7 +112,7 @@
     ],
     "reference_metadata": {
       "status": "verified 15 December 2026",
-      "checked": "All 25 entries audited: 20 journal DOIs against publisher-deposited Crossref records; Amin2026 against official arXiv; four documentation/source entries against official sites. Authors, titles, volumes and pages/article numbers compared; details in release/REFERENCE_AUDIT.md.",
+      "checked": "Original 25 entries audited using 20 journal Crossref records, one arXiv record and four official documentation/source entries. Added Verma2026 checked against official ACS title, authors, volume 66(16), pages 9989\u201310003, year 2026 and DOI 10.1021/acs.jcim.6c00558. Details in release/REFERENCE_AUDIT.md.",
       "differences": "Issue years retained: Maginn 2019 versus online December 2018; McCluskey 2025 versus online December 2024; Tan 2026 versus online December 2025. Maginn PDF confirms Elliott despite Elliot in online metadata. Article v1.0 title suffix restored.",
       "not_covered": "No full-text parameter-by-parameter validation of force-field papers; metadata checks do not imply full-text access."
     },
@@ -148,13 +149,56 @@
   "reference_audit": {
     "report": "release/REFERENCE_AUDIT.md",
     "date": "2026-12-15",
-    "references": 25,
+    "references": 26,
     "crossref_journal_records": 20,
     "arxiv_records": 1,
     "web_source_entries": 4,
     "numerical_code_changed": false,
     "tests": "Documentation-only changes; numerical tests not rerun. Earlier 142-pass result retained.",
-    "manuscript_sha256": "d535243860a24d41cdbadee20f8f2dc471281422dde7bd880987b146eb2fa751",
-    "pdf_sha256": "446c157479a75030d0e204d645f926d7f7e088e2ad4853bc4d81bb43b42767ba"
+    "manuscript_sha256": "3dbb8b954b9c470f029ecfb822b454ba69ad820b319a2273e3059f8031697571",
+    "pdf_sha256": "80231481cbd0943919d505a56426b13766b9815802ae781a1cbcc050e9094849",
+    "additional_publisher_records": 1
+  },
+  "mdtransport_source_check": {
+    "revision": "7979b767b608442892865d2747d5b3e4d98ead94",
+    "msd": "util_msd.py: FFT sums divided by N-k observations, positive lags 1..N-1",
+    "fit": "util_diffusion.py: tolerance warning at mean slope deviation >=0.075; selected interval returned and fitting continues",
+    "scope": "Inspected MSD source path; no claims about every historical release or non-MSD property calculations"
+  },
+  "gromacs_source_check": {
+    "version": "2026.4",
+    "source": "src/gromacs/trajectoryanalysis/modules/msd.cpp",
+    "behavior": "Direct per-particle squared displacements, references spaced by trestart, per-lag averaging of available observations; maxtau caps lag without fixed origins",
+    "count_formula": "For positive lag k and restart spacing s analyzed frame intervals: floor((N-1-k)/s)+1",
+    "example_verified": true
+  },
+  "gromacs_water_comparison": {
+    "date": "2026-12-16",
+    "directory": "examples/tip3p_1ns/gromacs_comparison",
+    "runtime_version": "2026.1",
+    "precision": "mixed",
+    "frames": 10000,
+    "sites": 520,
+    "lag_max_ps": 500,
+    "rows": 5001,
+    "gromacs_D_cm2_per_s": 4.5311e-05,
+    "msd_origins_D_cm2_per_s": 4.5311175851688985e-05,
+    "max_relative_msd_difference": 0.00039141877917611527,
+    "endpoint": "Direct check matches cap-filtered observations: 4379 starts retained versus 5000 nominal in this timestamp-specific case",
+    "format_conversion": "Every frame retained; committed prepare_water.py run produced byte-identical PDB/TRR files to those used by GROMACS",
+    "memory": "Full script preflight refused current job budget; unchanged numerical function checked in ten 52-site batches with per-batch preflight; matches saved curve within 8e-9 angstrom2",
+    "checks": "Committed saved-output checker and existing tutorial checker passed; source hashes unchanged",
+    "tests": "No numerical routine changed; prior 142-pass suite retained. New conversion and saved-output scripts were executed directly.",
+    "files_sha256": {
+      "endpoint-check.json": "29dd69b67e5d0c8c45e64695b7a85286b3ecf522fffb0e59c9bd9e62cd02f34c",
+      "comparison.json": "601f61f348116b35b1ac7d3b560ab421bab49aee9263a82cd9e71a4b192784ea",
+      "README.md": "6a6058a725cfb18c0e0447d38223fc3f9b69d2a818942f7a5237ddc7a45ad4b5",
+      "water-gromacs-all.xvg": "31d789f06d04b6d668a6cca2f1a52111ec0bfc2e99b8df7be3a8f90bca66aff2",
+      "gromacs-version.txt": "1415990730a549088ca7b423005d84f96e0b2dc0f186090f012e985bed9c643d",
+      "gromacs.log": "9bc62f6ba90a3b247ea496c12f4646ac8b46d20faf76463466d553853b454e00",
+      "prepare_water.py": "42980111027bbaaa4c18018b717584f6cf99838beef842ec337cd6d866b928c0",
+      "conversion.json": "b3d116b96b51e8e0828e2b336f9a788dd0d52f98262c024677a62f2c07f8b3e8",
+      "check_results.py": "2801d8c0ea1d81c105a3615adff50ab02be6a8729f5b729c79aeae1687664faf"
+    }
   }
 }

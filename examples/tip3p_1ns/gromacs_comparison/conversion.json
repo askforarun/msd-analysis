@@ -1,0 +1,11 @@
+{
+  "selection": "name O",
+  "atoms": 520,
+  "frames": 10000,
+  "sampling_ps": 0.09999999629143953,
+  "first_time_ps": 0.09999999629143953,
+  "last_time_ps": 999.9999629143954,
+  "format": "TRR",
+  "resampling": false,
+  "unwrapping_during_conversion": false
+}

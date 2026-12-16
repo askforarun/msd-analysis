@@ -24,7 +24,7 @@ A reproducible diffusion analysis requires more than a trajectory and a reported
 
 The underlying methods have substantial precedent. Tang et al. explicitly contrast decreasing time-origin counts with using a constant count across lag times \cite{Tang2004}; Bengtson et al. use a fixed count equal to half their analysis-block length \cite{Bengtson2014}. PyLAT implements a common origin set and automatic slope screening \cite{PyLAT2019,PyLATsource}, while pymatgen provides constant-count and maximum-observation modes and serializes its origin-averaging and sampling settings \cite{PymatgenDiffusion}. FFT evaluation of MSD is established through nMOLDYN and tidynamics \cite{Kneller1995,DeBuyl2018}; it accelerates an average without changing its definition.
 
-Fitting-range selection also has established approaches, including MD2D's examination of time intervals \cite{LiNi2023}, binary-time sampling and automated fitting-domain selection \cite{Moustafa2024}, and PEMD's moving-window slope selection \cite{Tan2026}. Amin et al. select a longest contiguous near-unit-slope interval, with a fallback fit when none qualifies \cite{Amin2026}. These procedures use different criteria and are not interchangeable. Correlated MSD observations also limit ordinary regression error estimates, as discussed by Pranami and Lamm, Bullerjahn et al., and McCluskey et al. \cite{Pranami2015,Bullerjahn2020,McCluskey2025}.
+Fitting-range selection also has established approaches, including MD2D's examination of time intervals \cite{LiNi2023}, binary-time sampling and automated fitting-domain selection \cite{Moustafa2024}, and PEMD's moving-window slope selection \cite{Tan2026}. Amin et al. select a longest contiguous near-unit-slope interval, with a fallback fit when none qualifies \cite{Amin2026}. MDTransport also provides automatic window selection and OLS/WLS/GLS fitting; its slope-tolerance failure produces a warning while coefficients are still calculated \cite{Verma2026}. These procedures use different criteria and are not interchangeable. Correlated MSD observations also limit ordinary regression error estimates, as discussed by Pranami and Lamm, Bullerjahn et al., and McCluskey et al. \cite{Pranami2015,Bullerjahn2020,McCluskey2025}.
 
 The purpose of this tutorial is to make reproducibility a practical part of MSD analysis. It brings the averaging choices and fitting decisions into an inspectable Python workflow. It explains fixed and all-available origins, gives origin counts and their equality at any shared maximum lag, and describes a halved-lag fitting screen that withholds a coefficient when no interval passes. The workflow saves raw MSD values, input and sampling metadata, origin and lag settings, requested and selected fit ranges, tolerance, software details and rejection reasons. These records support independent plotting and checking of both accepted and withheld results. The teaching contribution is an explicit, repeatable record of how each result was obtained. The origin conventions, FFT evaluation and provenance recording are established practices; a passing slope screen does not certify diffusion or quantify its uncertainty. Familiarity with molecular trajectories, periodic boundaries and basic Python is assumed.
 
@@ -58,6 +58,31 @@ Fixed-origin averaging requires a chosen maximum frame lag $L<N$. Only the first
  \label{eq:fixed}
 \end{equation}
 At short lags this omits valid starts that the all-origin average includes. At long lags it keeps the same origin count, but the displacements remain correlated and their variability can change. Equal counts do not imply equal uncertainty, better accuracy or a smoother MSD. Later frames still contribute as endpoints; fixed origins do not mean truncating the input trajectory.
+
+Table~\ref{tab:software-origins} summarizes the origin conventions in the implementations discussed here. A maximum-lag limit controls which lag times are evaluated; it does not by itself impose a common origin set. In GROMACS, setting \texttt{-maxtau} to half the span therefore leaves unequal origin counts. For 1001 frames at 1~ps spacing and \texttt{-maxtau 500}, lags of 20, 100 and 500~ps use 99, 91 and 51 starts with the default \texttt{-trestart 10}, or 981, 901 and 501 starts with \texttt{-trestart 1}. The inspected implementation averages direct squared displacements rather than using FFT \cite{GromacsMSD}.
+\begin{table}[htbp]
+\centering
+\small
+\caption{Time-origin selection and lag controls. Counts are per selected particle for an analyzed record of $N$ frames. Here $k$ is the current frame lag and $L$ is the chosen maximum; $K$ denotes a configured constant origin count. The table describes sampling conventions, not an accuracy ranking.}
+\label{tab:software-origins}
+\begin{tabular}{@{}p{0.21\linewidth}p{0.43\linewidth}p{0.29\linewidth}@{}}
+\toprule
+Implementation & Starts entering each lag average & Lag control \\
+\midrule
+MSD Origins & Fixed: first $N-L$ starts at every $k$. All: every valid start, $N-k$. & \texttt{MAX\_LAG\_PS}; half-record default. \\
+\addlinespace
+MDAnalysis EinsteinMSD 2.11.0 \cite{MDAnalysisMSD} & Every valid start, $N-k$; count decreases with lag. & No dedicated maximum-lag parameter; cropping output leaves counts unchanged. \\
+\addlinespace
+GROMACS \texttt{gmx msd} 2026.4 \cite{GromacsMSD} & Valid reference frames spaced by \texttt{-trestart}; count decreases with lag. Every-frame origins require matching that spacing. & \texttt{-maxtau} caps lag; \texttt{-trestart} controls origin spacing, not count. \\
+\addlinespace
+PyLAT inspected source \cite{PyLATsource} & Same $K=\texttt{num\_init}$ consecutive starts at every lag, after \texttt{skip}; default $K$ is half the remaining frames, rounded down. & Lag extent follows record length, \texttt{skip} and \texttt{num\_init}. \\
+\addlinespace
+pymatgen DiffusionAnalyzer inspected source \cite{PymatgenDiffusion} & \texttt{constant}: first $K=\texttt{avg\_nsteps}$ starts. \texttt{max}: $N-k$ starts at each evaluated lag. & Constant mode's extent depends on $K$; max mode limits the lag grid using \texttt{min\_obs}. \\
+\addlinespace
+MDTransport inspected FFT source \cite{Verma2026} & All available origins: $N-k$ starts at each positive lag, using FFT evaluation. & Inspected MSD path evaluates $k=1,\ldots,N-1$; fitting bounds are separate. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Maximum lag relative to the recorded span}
 The recorded span is $T=(N-1)\Delta t$, the time between the first and last saved frames; the requested maximum lag is $\tau_{\max}=L\Delta t$. These are different quantities. Any $0<\tau_{\max}\leq T$ is supported by the record; half the span is one choice within this range. For $N=1001$ frames at $\Delta t=1$~ps, $T=1000$~ps.
@@ -206,6 +231,26 @@ The trajectory script exports \texttt{msd.csv} (raw lag in ps, MSD in \AA$^2$, a
 
 Both origin averages are evaluated using FFT correlations and checked against direct displacement sums. PyLAT already uses fixed origins and automatic slope screening \cite{PyLAT2019,PyLATsource}; this workflow adds explicit choices, screened reporting and provenance rather than claiming those ideas are new. Implementation details and comparisons appear in \texttt{docs/REFERENCE.md}. The companion code and saved curves are available at \url{https://github.com/askforarun/msd-analysis}; the Python scripts run from that repository. Original code is MIT licensed; third-party materials retain their own terms.
 
+\subsection{Comparison with GROMACS on the water record}
+The following command uses the same water oxygen sites, all saved frames and a 500~ps maximum lag. GROMACS requires a readable trajectory format: \texttt{prepare\_water.py}, provided in \nolinkurl{examples/tip3p_1ns/gromacs_comparison/}, converts the local DCD to an oxygen-only TRR and matching PDB without frame thinning or unwrapping. From the repository root:
+\begin{verbatim}
+python examples/tip3p_1ns/gromacs_comparison/prepare_water.py
+gmx msd \
+  -s gromacs-water/water-oxygen.pdb \
+  -f gromacs-water/water-oxygen.trr \
+  -sel 'name O' -rmpbc no \
+  -trestart 0.1 -maxtau 500 \
+  -beginfit 20 -endfit 500 \
+  -o gromacs-water/water-gromacs-all.xvg
+\end{verbatim}
+The comparison uses GROMACS 2026.1 in mixed precision; the origin-rule source inspection in Table~\ref{tab:software-origins} refers to 2026.4. The \texttt{-s}/\texttt{-f} options identify the structure and trajectory, \texttt{-sel} identifies oxygen sites, and \texttt{-rmpbc no} disables whole-molecule reconstruction for this site-based calculation. Periodic displacement handling remains enabled.
+
+In \texttt{analyze\_msd.py}, the equivalent settings are the original water PDB/DCD filenames, \texttt{SELECTION="name O"}, \texttt{AXES="xyz"}, \texttt{ORIGIN\_MODE="all"}, \texttt{MAX\_LAG\_PS=500} and a fresh \texttt{OUTPUT\_DIR}. Both calculations retain every saved frame. The GROMACS \texttt{-trestart 0.1} option matches the saved spacing and therefore uses all valid starts; \texttt{-maxtau 500} sets the maximum lag. Fixed mode in MSD Origins deliberately averages a different origin set and is not the matching setting.
+
+The \texttt{-beginfit}/\texttt{-endfit} options supply a manual fitting interval. Their counterpart in \texttt{fit\_msd.py} is \texttt{FIT\_METHOD="manual"} with \texttt{FIT\_RANGE\_PS=(20,500)} and \texttt{CURVE} pointing to the water CSV. GROMACS fits that interval directly; MSD Origins additionally requires its slope screen to pass. GROMACS writes MSD in nm$^2$, so multiplication by 100 converts it to the \AA$^2$ used by MSD Origins. The GROMACS diffusion legend is expressed in units of $10^{-5}$~cm$^2$/s. Different coordinate precision, timestamp rounding and exported decimal precision can leave small numerical differences.
+
+For this water record, GROMACS reports $D=4.5311\times10^{-5}$~cm$^2$/s; the all-origin MSD Origins fit also gives $4.5311\times10^{-5}$~cm$^2$/s and passes the screen. The maximum relative MSD difference is 0.0392\%, at the lag cap, where GROMACS's floating-point time comparison changes the retained origins in this run. A direct displacement check of those origins reproduces its rounded endpoint. The raw \texttt{water-gromacs-all.xvg}, numerical comparison and reproduction details are retained in \nolinkurl{examples/tip3p_1ns/gromacs_comparison/}. This is a single-record implementation check, not an uncertainty estimate.
+
 \section{Practical recommendations}
 A maximum lag near half the recorded span provides a practical starting compromise between lag reach and averaging support. With all available origins, this retains roughly half the frames as starts even at the longest reported lag; fixed-origin averaging uses that same count throughout. Half is not a universal cutoff or a guarantee of adequate sampling. Sensitivity checks assess whether changing the maximum lag changes the selected fitting interval and apparent diffusion coefficient. Reports include the origin convention, maximum lag, fitting interval and slope tolerance together.
 
@@ -253,5 +298,6 @@ The author used the AI tools Claude Code (Anthropic) and Codex (OpenAI) to help 
 
 \bibitem{Davison2012} A. P. Davison, ``Automated Capture of Experiment Context for Easier Reproducibility in Computational Research,'' \emph{Comput. Sci. Eng.} \textbf{14}(4), 48--56 (2012). \url{https://doi.org/10.1109/MCSE.2012.41}.
 \bibitem{Huber2020} S. P. Huber, S. Zoupanos, M. Uhrin, et al., ``AiiDA 1.0, a scalable computational infrastructure for automated reproducible workflows and data provenance,'' \emph{Sci. Data} \textbf{7}, 300 (2020). \url{https://doi.org/10.1038/s41597-020-00638-4}.
+\bibitem{Verma2026} A. K. Verma, A. S. Thorat, and J. K. Shah, ``MDTransport: A Modular, Open-Source, Extensible Python Tool for Computing Transport Properties from GROMACS and LAMMPS Simulations,'' \emph{J. Chem. Inf. Model.} \textbf{66}(16), 9989--10003 (2026). \url{https://doi.org/10.1021/acs.jcim.6c00558}.
 \end{thebibliography}
 \end{document}

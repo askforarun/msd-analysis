@@ -1,0 +1,35 @@
+                       :-) GROMACS - gmx msd, 2026.1 (-:
+
+Executable:   /opt/gridware/local/el9/pkg/apps/gromacs_cuda/2026.1/gcc-11.5.0+python3-3.10.5+openmpi-5.0.9+fftw3_float-3.3.10+nvidia-cuda-12.3.2+openblas-0.3.21/bin/gmx
+Data prefix:  /opt/gridware/local/el9/pkg/apps/gromacs_cuda/2026.1/gcc-11.5.0+python3-3.10.5+openmpi-5.0.9+fftw3_float-3.3.10+nvidia-cuda-12.3.2+openblas-0.3.21
+Working dir:  /tmp/msd-gromacs-water
+Command line:
+  gmx msd -s water-oxygen.pdb -f water-oxygen.trr -sel 'name O' -trestart 0.1 -maxtau 500 -beginfit 20 -endfit 500 -rmpbc no -o water-gromacs-all.xvg
+
+
+WARNING: Masses and atomic (Van der Waals) radii will be guessed
+         based on residue and atom names, since they could not be
+         definitively assigned from the information in your input
+         files. These guessed numbers might deviate from the mass
+         and radius of the atom type. Please check the output
+         files if necessary. Note, that this functionality may
+         be removed in a future GROMACS version. Please, consider
+         using another file format for your input.
+
+         The atomic radii are set according to:
+
+++++ PLEASE READ AND CITE THE FOLLOWING REFERENCE ++++
+A. Bondi
+van der Waals Volumes and Radii
+J. Phys. Chem. (1964)
+https://doi.org/10.1021/j100785a001
+-------- -------- --- Thank You --- -------- --------
+
+trr version: GMX_trn_file (single precision)
+Reading frame       0 time    0.100   Reading frame       1 time    0.200   
+WARNING: -dt and -trestart are equal. Statistics for each tau data point will not be independent.
+Reading frame       2 time    0.300   Reading frame       3 time    0.400   Reading frame       4 time    0.500   Reading frame       5 time    0.600   Reading frame       6 time    0.700   Reading frame       7 time    0.800   Reading frame       8 time    0.900   Reading frame       9 time    1.000   Reading frame      10 time    1.100   Reading frame      11 time    1.200   Reading frame      12 time    1.300   Reading frame      13 time    1.400   Reading frame      14 time    1.500   Reading frame      15 time    1.600   Reading frame      16 time    1.700   Reading frame      17 time    1.800   Reading frame      18 time    1.900   Reading frame      19 time    2.000   Reading frame      20 time    2.100   Reading frame      30 time    3.100   Reading frame      40 time    4.100   Reading frame      50 time    5.100   Reading frame      60 time    6.100   Reading frame      70 time    7.100   Reading frame      80 time    8.100   Reading frame      90 time    9.100   Reading frame     100 time   10.100   Reading frame     110 time   11.100   Reading frame     120 time   12.100   Reading frame     130 time   13.100   Reading frame     140 time   14.100   Reading frame     150 time   15.100   Reading frame     160 time   16.100   Reading frame     170 time   17.100   Reading frame     180 time   18.100   Reading frame     190 time   19.100   Reading frame     200 time   20.100   Reading frame     300 time   30.100   Reading frame     400 time   40.100   Reading frame     500 time   50.100   Reading frame     600 time   60.100   Reading frame     700 time   70.100   Reading frame     800 time   80.100   Reading frame     900 time   90.100   Reading frame    1000 time  100.100   Reading frame    1100 time  110.100   Reading frame    1200 time  120.100   Reading frame    1300 time  130.100   Reading frame    1400 time  140.100   Reading frame    1500 time  150.100   Reading frame    1600 time  160.100   Reading frame    1700 time  170.100   Reading frame    1800 time  180.100   Reading frame    1900 time  190.100   Reading frame    2000 time  200.100   Reading frame    3000 time  300.100   Reading frame    4000 time  400.100   Reading frame    5000 time  500.100   Reading frame    6000 time  600.100   Reading frame    7000 time  700.100   Reading frame    8000 time  800.100   Reading frame    9000 time  900.100   
+Analyzed 10000 frames, last time 1000.000
+
+GROMACS reminds you: "Try to calculate the numbers that have been" (The Smoke Fairies)
+

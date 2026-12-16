@@ -1,0 +1,94 @@
+{
+  "system": "water oxygen sites",
+  "gromacs_version": "2026.1",
+  "gromacs_precision": "mixed",
+  "gromacs_source_review_version": "2026.4",
+  "frames": 10000,
+  "sites": 520,
+  "selection": "name O",
+  "axes": "xyz",
+  "origin_mode": "all",
+  "trestart_ps": 0.1,
+  "max_lag_ps": 500,
+  "fit_requested_ps": [
+    20,
+    500
+  ],
+  "rows": 5001,
+  "unit_conversion": "GROMACS MSD nm2 multiplied by 100 to obtain angstrom2",
+  "max_absolute_msd_difference_angstrom2": 0.5372585751545103,
+  "max_relative_msd_difference_positive_lags": 0.00039141877917611527,
+  "rms_msd_difference_angstrom2": 0.007742278478764535,
+  "gromacs_legend": [
+    "@ s0 legend \"D[    name O] = 4.5311 (+/- 0.06) (1e-5 cm^2/s)\""
+  ],
+  "gromacs_export_refit_D_cm2_per_s": 4.5311300088055507e-05,
+  "msd_origins_fit": {
+    "D_angstrom2_per_ps": 0.45311175851688984,
+    "D_cm2_per_s": 4.5311175851688985e-05,
+    "slope_angstrom2_per_ps": 2.718670551101339,
+    "intercept_angstrom2": 4.024332889126412,
+    "r_squared": 0.9999377317662086,
+    "rmse_angstrom2": 2.9727197411765,
+    "fit_start_ps": 20.099999254579345,
+    "fit_stop_ps": 499.9999814571977,
+    "n_fit_points": 4800,
+    "regime_status": "passes_diffusive_screen",
+    "regime_reason": "Global and all three local log-log slopes satisfy the configured criterion",
+    "loglog_slope": 0.9880835403840216,
+    "local_loglog_slopes": [
+      0.9867398555970286,
+      0.9847887476331785,
+      1.0071929673296047
+    ],
+    "local_window_bounds_ps": [
+      [
+        20.099999254579345,
+        259.9999903577428
+      ],
+      [
+        140.0999948043068,
+        379.9999859074702
+      ],
+      [
+        260.0999903540342,
+        499.9999814571977
+      ]
+    ],
+    "loglog_slope_tolerance": 0.1,
+    "slope_boundary_atol": 1e-12
+  },
+  "conversion": {
+    "selection": "name O",
+    "atoms": 520,
+    "frames": 10000,
+    "sampling_ps": 0.09999999629143953,
+    "first_time_ps": 0.09999999629143953,
+    "last_time_ps": 999.9999629143954,
+    "format": "TRR",
+    "resampling": false,
+    "unwrapping_during_conversion": false
+  },
+  "command": "gmx msd -s water-oxygen.pdb -f water-oxygen.trr -sel 'name O' -trestart 0.1 -maxtau 500 -beginfit 20 -endfit 500 -rmpbc no -o water-gromacs-all.xvg",
+  "scope": "One water trajectory. Same sites, every saved frame, all-origin convention and nominal lag cap; floating-point cap comparisons change endpoint observations. Numerical agreement is not proof of diffusion or an uncertainty estimate.",
+  "python_guard": "Full-record script refused by current shared-job budget; same origin_msd function evaluated in ten 52-particle batches with a memory preflight per batch. Weighted particle average verified against the saved water curve.",
+  "other_version": "Installed GROMACS 2023.2 does not support this sub-ps example; no such output is retained.",
+  "source_sha256": {
+    "analyze_msd.py": "26bce3ac7ae606245153d87818f9d9448de90ea8192be9d83c4ebaf5a6be6851",
+    "msd_blocks.py": "766fa8e1e99b3c1ebc28a02c6859491e5f243029c0e9bd338a91d29c3f9c53ff",
+    "msd_fitting.py": "a850ebbe636793250fabdf04abb990873214cb3fc38277400f054c0597f85bbb",
+    "examples/tip3p_1ns/gromacs_comparison/prepare_water.py": "42980111027bbaaa4c18018b717584f6cf99838beef842ec337cd6d866b928c0"
+  },
+  "output_sha256": {
+    "water-gromacs-all.xvg": "31d789f06d04b6d668a6cca2f1a52111ec0bfc2e99b8df7be3a8f90bca66aff2"
+  },
+  "max_difference_from_saved_water_curve_angstrom2": 7.762215458429776e-09,
+  "endpoint_check": {
+    "frame_lag": 5000,
+    "all_origin_count": 5000,
+    "gromacs_cap_model_count": 4379,
+    "direct_all_origin_msd_angstrom2": 1372.5927414248447,
+    "direct_cap_filtered_msd_angstrom2": 1373.1279721505387,
+    "cap_model": "float32 TRR endpoint time minus initial TRR time + 0.1 ps times origin index, <=500 ps"
+  }
+}

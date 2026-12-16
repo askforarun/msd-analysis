@@ -45,3 +45,7 @@ See [half_lag_comparison.py](../half_lag_comparison.py), which compares this wat
 with [ethanol in water](../ethanol_water_1ns/README.md) up to the longest possible lag.
 Water noise (standard error between molecules) is 1.0% at 100 ps, 2.7% at 500 ps and 3.7%
 at 900 ps. This is one run, so it does not show that half, or any other lag, is a safe cutoff.
+
+## GROMACS comparison
+
+The [GROMACS comparison](gromacs_comparison/README.md) retains the actual water XVG, matching MSD Origins results, runnable flags and a saved-output checker. It uses all available origins, every saved frame and a 500 ps lag cap; the local PDB/DCD can be converted without resampling using the supplied Python script.

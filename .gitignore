@@ -26,3 +26,6 @@ examples/cellulose_water_10wt/solvate.log
 
 # Optional local Sumatra records and source snapshots.
 /sumatra-tracking/
+
+# Temporary format conversion and fresh GROMACS water run.
+/gromacs-water/

@@ -1,0 +1,41 @@
+                         :-) GROMACS - gmx, 2026.1 (-:
+
+Executable:   /opt/gridware/local/el9/pkg/apps/gromacs_cuda/2026.1/gcc-11.5.0+python3-3.10.5+openmpi-5.0.9+fftw3_float-3.3.10+nvidia-cuda-12.3.2+openblas-0.3.21/bin/gmx
+Data prefix:  /opt/gridware/local/el9/pkg/apps/gromacs_cuda/2026.1/gcc-11.5.0+python3-3.10.5+openmpi-5.0.9+fftw3_float-3.3.10+nvidia-cuda-12.3.2+openblas-0.3.21
+Working dir:  /mnt/scratch/users/ass2009/hbond_acf_mdanalysis
+Command line:
+  gmx --version
+
+GROMACS version:     2026.1
+Precision:           mixed
+Memory model:        64 bit
+MPI library:         thread_mpi
+MPI version:         built in
+OpenMP support:      enabled (GMX_OPENMP_MAX_THREADS = 128)
+GPU support:         CUDA
+NBNxM GPU setup:     super-cluster 2x2x2 / cluster 8 (cluster-pair splitting on)
+SIMD instructions:   AVX2_128
+CPU FFT library:     fftw-3.3.10
+GPU FFT library:     cuFFT
+Multi-GPU FFT:       none
+RDTSCP:              enabled
+TNG support:         enabled
+Hwloc support:       disabled
+Tracing support:     disabled
+Colvars support:     enabled (version 2025-10-13)
+CP2K support:        disabled
+Torch support:       disabled
+Plumed support:      enabled
+C compiler:          /usr/bin/gcc GNU 11.5.0
+C compiler flags:    -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -O3 -DNDEBUG
+C++ compiler:        /usr/bin/g++ GNU 11.5.0
+C++ compiler flags:  -fexcess-precision=fast -funroll-all-loops -mavx2 -mfma -Wno-missing-field-initializers -Wno-stringop-truncation -Wno-cast-function-type-strict SHELL:-fopenmp -O3 -DNDEBUG
+BLAS library:        External - user-supplied
+LAPACK library:      External - user-supplied
+CUDA compiler:       /opt/gridware/depots/761a7df9/el9/pkg/libs/nvidia-cuda/12.3.2/bin/bin/nvcc (NVIDIA 12.3.107)
+CUDA compiler flags:  -D_FORCE_INLINES -O3 -DNDEBUG -use_fast_math -Xptxas=-warn-double-usage -Xptxas=-Werror -diag-suppress=177 -O3 -DNDEBUG
+CUDA targets:        50;52-real;60-real;61-real;70-real;75-real;80-real;86-real;89-real;90
+CUDA driver:         0.0
+CUDA runtime:        12.30
+NVSHMEM:             disabled
+

@@ -1,0 +1,8 @@
+{
+  "frame_lag": 5000,
+  "all_origin_count": 5000,
+  "gromacs_cap_model_count": 4379,
+  "direct_all_origin_msd_angstrom2": 1372.5927414248447,
+  "direct_cap_filtered_msd_angstrom2": 1373.1279721505387,
+  "cap_model": "float32 TRR endpoint time minus initial TRR time + 0.1 ps times origin index, <=500 ps"
+}
