@@ -59,8 +59,8 @@
   },
   "documentation": {
     "pdf_pages": 11,
-    "pdf": "Rebuilt with software-origin table, MDTransport citation and water-only GROMACS command/comparison in Section 5.1; eleven pages, 26 resolved references, no overfull boxes; comparison page visually inspected.",
-    "title": "MSD Origins: FFT-Based MSD Averaging and Automated Diffusion Fitting",
+    "pdf": "Rebuilt after title revision and closing recommendation; eleven pages, 26 resolved references, no overfull boxes or unresolved citations; closing paragraph visually inspected.",
+    "title": "MSD Origins: Practical Recommendations for MSD Averaging and Diffusion Fitting",
     "water_case_study": "Section 5 merges reproduction instructions with MDAnalysis-loading snippet; snippet run against local water trajectory and reproduced D=4.525203119451074e-5 cm2/s",
     "water_figure": "Raw fixed-origin water MSD through 500 ps with automatic free-intercept linear fit; regenerated from saved CSV, slope-derived D verified",
     "practical_recommendations": "Added to manuscript: half span as starting compromise, not guarantee; maximum-lag sensitivity and explicit reporting; PDF rebuilt",
@@ -68,7 +68,8 @@
     "third_person": "All manuscript prose uses third-person/declarative wording; first/second-person pronoun check passed outside literal code and bibliography. Original equations and code blocks preserved; one runnable GROMACS block added.",
     "script_function_bridge": "Section 4 identifies origin_msd in msd_blocks and the manual/automatic functions in msd_fitting; no CLI introduced.",
     "endpoint_equality": "Section 2.3 explicitly limits equality to k=L for each chosen maximum; shorter positive lags can differ, and both estimates are zero at lag zero.",
-    "software_origin_table": "Table 1 compares MSD Origins, MDAnalysis 2.11.0, GROMACS 2026.4, PyLAT, pymatgen and MDTransport inspected FFT path. MDTransport uses N-k origins at positive lags. GROMACS examples: 99/91/51 origins at 20/100/500 ps with 10 ps restart, versus 981/901/501 with 1 ps restart, for 1001 frames spaced 1 ps."
+    "software_origin_table": "Table 1 compares MSD Origins, MDAnalysis 2.11.0, GROMACS 2026.4, PyLAT, pymatgen and MDTransport inspected FFT path. MDTransport uses N-k origins at positive lags. GROMACS examples: 99/91/51 origins at 20/100/500 ps with 10 ps restart, versus 981/901/501 with 1 ps restart, for 1001 frames spaced 1 ps.",
+    "closing_recommendation": "Extends finite-record origin/lag sampling considerations to ACFs and collective-displacement transport estimates. Half-record lag is an initial compromise, not a universal cutoff. Maginn supports ACF decay/Green\u2013Kubo convergence checks; MDTransport illustrates broader time-origin/window use without being cited as proof of a universal half-record rule."
   },
   "publication": "No commit, push, tag or upload performed by this work",
   "not_checked": [
@@ -155,8 +156,8 @@
     "web_source_entries": 4,
     "numerical_code_changed": false,
     "tests": "Documentation-only changes; numerical tests not rerun. Earlier 142-pass result retained.",
-    "manuscript_sha256": "3dbb8b954b9c470f029ecfb822b454ba69ad820b319a2273e3059f8031697571",
-    "pdf_sha256": "80231481cbd0943919d505a56426b13766b9815802ae781a1cbcc050e9094849",
+    "manuscript_sha256": "73b424b81f5f7eec817028523bfd418c38a984bd6b3365ace915a152d6d57371",
+    "pdf_sha256": "5744ddeb5d49995da835dd32de8deeb03f17483804cd38abf1086477bd855e72",
     "additional_publisher_records": 1
   },
   "mdtransport_source_check": {

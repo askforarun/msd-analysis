@@ -6,7 +6,7 @@
 \captionsetup[table]{skip=6pt}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 \setlength{\emergencystretch}{2em}
-\title{MSD Origins:\\ FFT-Based MSD Averaging and Automated Diffusion Fitting}
+\title{MSD Origins:\\ Practical Recommendations for MSD Averaging and Diffusion Fitting}
 \author{Arun Srikanth Sridhar\\
 Institute for Sustainable Building Design,\\
 School of Energy, Geoscience, Infrastructure and Society,\\
@@ -264,6 +264,9 @@ python -m pip install -r requirements-provenance.txt
 python track_fit_sumatra.py
 \end{verbatim}
 From a Git checkout, Sumatra records the code revision, tracked changes, parameters, execution context and input/output checksums. Small source snapshots and a JSON export support inspection. A record distinguishes a reported coefficient, scientific withholding and an execution failure. The record is retained with the raw MSD and the trajectory and fit reports; execution tracking alone does not validate the physical regime. Sumatra is optional, and the ordinary scripts remain independent. Details are in \texttt{docs/PROVENANCE.md}.
+
+\section{Closing recommendation}
+The sampling considerations extend beyond MSD to autocorrelation functions (ACFs) and other transport estimates obtained from time correlations or collective displacements. A maximum lag near half the record can serve as an initial compromise between lag reach and averaging support for these finite-record averages. Its suitability still depends on the observable and sampling; half the record is not a universal cutoff. For ACF-based transport estimates, correlation decay and convergence of the running Green--Kubo integral also require checking \cite{Maginn2019}. MDTransport illustrates the broader use of multiple time origins and configurable windows for ionic conductivity and Onsager transport calculations \cite{Verma2026}; this does not establish a universal half-record rule. The origin convention, lag range and convergence checks should accompany each reported result.
 
 \section*{Declaration of AI use}
 The author used the AI tools Claude Code (Anthropic) and Codex (OpenAI) to help write and test the companion code, draft and edit the text, and check the manuscript against the code and saved results. The AI search tool Consensus was used for literature searching. The author reviewed and edited the output and takes full responsibility for the content.

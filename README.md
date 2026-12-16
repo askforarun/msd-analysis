@@ -1,6 +1,6 @@
 # MSD Origins
 
-Companion Python code for **MSD Origins: FFT-Based MSD Averaging and Automated Diffusion Fitting**.
+Companion Python code for **MSD Origins: Practical Recommendations for MSD Averaging and Diffusion Fitting**.
 
 The tutorial explains which starting frames enter a mean-squared displacement (MSD), how the maximum lag affects averaging, and how a documented slope screen selects an apparent diffusion coefficient. Read [the paper](preprint/main.pdf) for the explanation and [settings and outputs](docs/REFERENCE.md) for every option.
 
